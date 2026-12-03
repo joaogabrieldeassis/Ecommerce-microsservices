@@ -1,0 +1,13 @@
+---
+description: Proibição de código duplicado
+globs: **/*.cs
+alwaysApply: true
+---
+
+# Sem Código Duplicado
+
+Não deve existir código duplicado em hipótese alguma.
+
+- Extraia lógica repetida em métodos, classes base ou utilitários
+  compartilhados.
+- Antes de copiar/colar, reaproveite o que já existe.

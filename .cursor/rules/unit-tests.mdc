@@ -1,0 +1,38 @@
+---
+description: Convenções de testes de unidade (nomenclatura, padrão AAA, cobertura)
+globs: **/*.cs
+alwaysApply: true
+---
+
+# Testes de Unidade
+
+Para cada desenvolvimento, crie testes de **unidade** (nunca de integração).
+
+## Nomenclatura
+
+`NomeDaClasse_NomeDoMetodo_ResultadoEsperado`
+
+## Padrão AAA
+
+Todo teste segue Arrange / Act / Assert, com os comentários `//Arrange`,
+`//Act` e `//Assert` (única exceção à regra de "sem comentários").
+
+```csharp
+[Fact]
+public void Add_EmptyString_ReturnsZero()
+{
+    //Arrange
+    var stringCalculator = new StringCalculator();
+
+    //Act
+    var actual = stringCalculator.Add("");
+
+    //Assert
+    Assert.Equal(0, actual);
+}
+```
+
+## Cobertura
+
+- Mínimo de **6 cenários** por método/classe.
+- Métodos de teste com no máximo **20 linhas**.

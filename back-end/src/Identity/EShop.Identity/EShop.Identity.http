@@ -1,6 +1,0 @@
-@EShop.Identity_HostAddress = http://localhost:5294
-
-GET {{EShop.Identity_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

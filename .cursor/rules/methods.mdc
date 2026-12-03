@@ -1,0 +1,12 @@
+---
+description: Limite de tamanho dos métodos
+globs: **/*.cs
+alwaysApply: true
+---
+
+# Métodos
+
+Todo método deve ter no **máximo 20 linhas** (inclui métodos de produção
+e métodos de teste).
+
+Se um método passar de 20 linhas, extraia a lógica em métodos menores.
