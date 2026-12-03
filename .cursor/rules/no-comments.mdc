@@ -1,0 +1,21 @@
+---
+description: Proibição de comentários no código
+globs: **/*.cs
+alwaysApply: true
+---
+
+# Sem Comentários no Código
+
+Não adicione comentários no código em hipótese alguma.
+
+**Única exceção:** os comentários `//Arrange`, `//Act` e `//Assert`
+dentro de testes de unidade.
+
+```csharp
+// ❌ BAD
+// soma os dois valores e retorna
+public int Add(int a, int b) => a + b;
+
+// ✅ GOOD
+public int Add(int a, int b) => a + b;
+```

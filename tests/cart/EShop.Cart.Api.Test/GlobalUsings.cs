@@ -1,0 +1,11 @@
+global using Xunit;
+global using Moq;
+global using MediatR;
+global using Microsoft.AspNetCore.Mvc;
+global using EShop.Shared.Interfaces;
+global using EShop.Shared.Notifications;
+global using EShop.Cart.Api.Controllers;
+global using EShop.Cart.Application.Commands;
+global using EShop.Cart.Application.Queries;
+global using EShop.Cart.TestShared;
+global using CartEntity = EShop.Cart.Domain.AggregatesModel.CartAggregate.Cart;

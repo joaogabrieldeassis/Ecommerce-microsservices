@@ -1,0 +1,41 @@
+---
+description: Uma camada de teste para cada camada de produção
+globs: **/*.cs
+alwaysApply: true
+---
+
+# Camadas de Teste
+
+Cada camada do projeto deve ter sua própria camada (projeto) de testes.
+É proibido um único projeto de testes concentrar os testes de todas as
+camadas.
+
+## Estrutura (pasta raiz e solution)
+
+```
+tests/
+  cart/
+    EShop.Cart.Domain.Test/
+    EShop.Cart.Application.Test/
+    EShop.Cart.Infraestructure.Data.Test/
+    EShop.Cart.Api.Test/
+    EShop.Cart.TestShared/
+```
+
+Na solution, espelhe a mesma hierarquia: pasta `tests` → pasta do
+microsserviço (`cart`) → projetos de teste.
+
+## Convenção de nome
+
+Para cada projeto de produção `EShop.X.Camada`, crie `EShop.X.Camada.Test`.
+
+- `EShop.Cart.Domain` -> `EShop.Cart.Domain.Test`
+- `EShop.Cart.Application` -> `EShop.Cart.Application.Test`
+- `EShop.Cart.Api` -> `EShop.Cart.Api.Test`
+- `EShop.Cart.Infraestructure.Data` -> `EShop.Cart.Infraestructure.Data.Test`
+
+## Código compartilhado de teste
+
+Utilitários/helpers reutilizados entre as camadas de teste devem ficar em
+um projeto de suporte dedicado (ex.: `EShop.Cart.TestShared`), sem conter
+testes, para evitar duplicação.

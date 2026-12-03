@@ -1,0 +1,20 @@
+---
+description: Global usings por camada
+globs: **/*.cs
+alwaysApply: true
+---
+
+# Global Usings
+
+Cada camada deve ter seu próprio arquivo de global usings
+(ex.: `GlobalUsings.cs`) para evitar `using` duplicado espalhado pelo projeto.
+
+- Centralize os `using` comuns da camada no arquivo de global usings.
+- Não repita em cada arquivo os `using` já declarados globalmente.
+
+```csharp
+// GlobalUsings.cs
+global using System;
+global using System.Collections.Generic;
+global using System.Threading.Tasks;
+```

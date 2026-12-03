@@ -1,0 +1,31 @@
+---
+description: Fluxo de branches para desenvolvimento
+globs: **/*
+alwaysApply: true
+---
+
+# Fluxo de Branches
+
+Toda vez que for desenvolver algo, antes de começar o desenvolvimento:
+
+1. Atualize a branch `main` (`git switch main` e `git pull`).
+2. Crie uma branch a partir da `main` seguindo o formato:
+
+```
+{tipo}/{ano}/{mes}/nome-da-funcionalidade
+```
+
+- `tipo`: `feature`, `fix`, `refactor`, `chore`, `test`, `docs`.
+- `ano`: ano com 4 dígitos (ex.: `2026`).
+- `mes`: mês com 2 dígitos (ex.: `12`).
+- `nome-da-funcionalidade`: kebab-case, curto e descritivo.
+
+## Exemplos
+
+```
+feature/2026/12/cart-unit-tests
+fix/2026/12/cart-total-value
+refactor/2027/01/ordering-handlers
+```
+
+Nunca desenvolva diretamente na `main`.
