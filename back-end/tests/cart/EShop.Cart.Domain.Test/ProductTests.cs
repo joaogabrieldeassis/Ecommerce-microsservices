@@ -9,7 +9,7 @@ public class ProductTests
         var id = Guid.NewGuid();
 
         //Act
-        var product = new Product(id, "Camisa", 10, 100m);
+        var product = new Product(id, "Camisa", 100m, 2);
 
         //Assert
         Assert.Equal(id, product.Id);
@@ -22,23 +22,10 @@ public class ProductTests
         var id = Guid.NewGuid();
 
         //Act
-        var product = new Product(id, "Camisa", 10, 100m);
+        var product = new Product(id, "Camisa", 100m, 2);
 
         //Assert
         Assert.Equal("Camisa", product.Name);
-    }
-
-    [Fact]
-    public void Product_Constructor_SetsQuantityInStock()
-    {
-        //Arrange
-        var id = Guid.NewGuid();
-
-        //Act
-        var product = new Product(id, "Camisa", 10, 100m);
-
-        //Assert
-        Assert.Equal(10, product.QuantityInStock);
     }
 
     [Fact]
@@ -48,48 +35,87 @@ public class ProductTests
         var id = Guid.NewGuid();
 
         //Act
-        var product = new Product(id, "Camisa", 10, 100m);
+        var product = new Product(id, "Camisa", 100m, 2);
 
         //Assert
         Assert.Equal(100m, product.Price);
     }
 
     [Fact]
-    public void Product_UpdateDetails_UpdatesName()
+    public void Product_Constructor_SetsQuantity()
     {
         //Arrange
-        var product = new Product(Guid.NewGuid(), "Camisa", 10, 100m);
+        var id = Guid.NewGuid();
 
         //Act
-        product.UpdateDetails("Tênis", 5, 200m);
+        var product = new Product(id, "Camisa", 100m, 2);
 
         //Assert
-        Assert.Equal("Tênis", product.Name);
+        Assert.Equal(2, product.Quantity);
     }
 
     [Fact]
-    public void Product_UpdateDetails_UpdatesQuantityInStock()
+    public void Product_Constructor_CalculatesTotalValue()
     {
         //Arrange
-        var product = new Product(Guid.NewGuid(), "Camisa", 10, 100m);
+        var id = Guid.NewGuid();
 
         //Act
-        product.UpdateDetails("Tênis", 5, 200m);
+        var product = new Product(id, "Camisa", 100m, 2);
 
         //Assert
-        Assert.Equal(5, product.QuantityInStock);
+        Assert.Equal(200m, product.TotalValue);
     }
 
     [Fact]
-    public void Product_UpdateDetails_UpdatesPrice()
+    public void Product_IncreaseQuantity_IncrementsQuantity()
     {
         //Arrange
-        var product = new Product(Guid.NewGuid(), "Camisa", 10, 100m);
+        var product = new Product(Guid.NewGuid(), "Camisa", 100m, 1);
 
         //Act
-        product.UpdateDetails("Tênis", 5, 200m);
+        product.IncreaseQuantity(3);
 
         //Assert
-        Assert.Equal(200m, product.Price);
+        Assert.Equal(4, product.Quantity);
+    }
+
+    [Fact]
+    public void Product_IncreaseQuantity_RecalculatesTotalValue()
+    {
+        //Arrange
+        var product = new Product(Guid.NewGuid(), "Camisa", 100m, 1);
+
+        //Act
+        product.IncreaseQuantity();
+
+        //Assert
+        Assert.Equal(200m, product.TotalValue);
+    }
+
+    [Fact]
+    public void Product_DecreaseQuantity_DecrementsQuantity()
+    {
+        //Arrange
+        var product = new Product(Guid.NewGuid(), "Camisa", 100m, 2);
+
+        //Act
+        product.DecreaseQuantity();
+
+        //Assert
+        Assert.Equal(1, product.Quantity);
+    }
+
+    [Fact]
+    public void Product_DecreaseQuantity_RecalculatesTotalValue()
+    {
+        //Arrange
+        var product = new Product(Guid.NewGuid(), "Camisa", 100m, 2);
+
+        //Act
+        product.DecreaseQuantity();
+
+        //Assert
+        Assert.Equal(100m, product.TotalValue);
     }
 }

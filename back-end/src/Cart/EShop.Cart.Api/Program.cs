@@ -14,7 +14,6 @@ builder.Services.AddSwaggerShared(apiName: "Cart");
 
 var app = builder.Build();
 
-app.AddEventBus();
 app.SwaggerShared();
 app.UseHttpsRedirection();
 

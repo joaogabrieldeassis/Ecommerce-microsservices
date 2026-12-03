@@ -40,3 +40,9 @@ services:
       MSSQL_PID: developer
     ports:
       - "1433:1433"
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis-container
+    ports:
+      - "6379:6379"

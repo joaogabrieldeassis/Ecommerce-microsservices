@@ -109,7 +109,7 @@ public class CommandHandlerBaseTests
     {
         //Arrange
         var handler = CreateHandler(Guid.NewGuid());
-        var product = new Product(Guid.NewGuid(), string.Empty, 10, 100m);
+        var product = new Product(Guid.NewGuid(), string.Empty, 100m, 1);
 
         //Act
         var result = handler.TheEntityIsValidPublic(new ProductNameValidator(), product);
@@ -123,7 +123,7 @@ public class CommandHandlerBaseTests
     {
         //Arrange
         var handler = CreateHandler(Guid.NewGuid());
-        var product = new Product(Guid.NewGuid(), string.Empty, 10, 100m);
+        var product = new Product(Guid.NewGuid(), string.Empty, 100m, 1);
 
         //Act
         handler.TheEntityIsValidPublic(new ProductNameValidator(), product);

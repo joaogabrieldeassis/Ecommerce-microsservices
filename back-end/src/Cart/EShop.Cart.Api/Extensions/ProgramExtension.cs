@@ -20,30 +20,4 @@ public static class ProgramExtension
 
         return services;
     }
-
-    public static void AddEventBus(this WebApplication app)
-    {
-        var eventBus = app.Services.GetRequiredService<IMessageBus>();
-
-        eventBus.SubscribeAsync<ProductCreatedIntegrationEvent, ProductCreatedIntegrationEventHandler>()
-                .GetAwaiter().GetResult();
-    }
-
-    public static void CreateDataForTest(this WebApplication app)
-    {
-        using var scope = app.Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<CartContext>();
-
-        if (!context.Products.Any())
-        {
-            context.Products.AddRange(
-            [
-                new Product(Guid.NewGuid(), "Camisa", 12, 99.9m),
-                new Product(Guid.NewGuid(),                                
-                 "Tênis", 3, 229.89m),
-            ]);
-
-            context.SaveChanges();
-        }
-    }
 }

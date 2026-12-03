@@ -1,16 +1,14 @@
 ﻿namespace EShop.Cart.Application.Queries;
 
-public class CartQuerieApplication(CartContext context, IHttpContextAccessor httpContext) : ICartQuerieApplication
+public class CartQuerieApplication(ICartRepository cartRepository, IHttpContextAccessor httpContext)
+    : ICartQuerieApplication
 {
-    private readonly CartContext _context = context;
+    private readonly ICartRepository _cartRepository = cartRepository;
     private readonly IHttpContextAccessor _httpContextAccessor = httpContext;
 
-    public async Task<Domain.AggregatesModel.CartAggregate.Cart?> GetCartUserAsync(CancellationToken cancellationToken)
+    public Task<Domain.AggregatesModel.CartAggregate.Cart?> GetCartUserAsync(CancellationToken cancellationToken)
     {
-        return await _context.Carts
-                             .Include(x => x.Products)
-                             .AsNoTracking()
-                             .FirstOrDefaultAsync(c => c.UserId == GetUserId() && !c.IsDeleted, cancellationToken);
+        return _cartRepository.GetByUserIdAsync(GetUserId(), cancellationToken);
     }
 
     private Guid GetUserId()

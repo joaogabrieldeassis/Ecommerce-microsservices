@@ -2,26 +2,31 @@
 
 public class RemoveProductCartCommandHandler(INotifier notifier,
                                              IHttpContextAccessor httpContext,
-                                             CartContext context) : CommandHandlerBase(notifier, httpContext), IRequestHandler<RemoveProductCartCommand>
+                                             ICartRepository cartRepository)
+    : CartCommandHandlerBase(notifier, httpContext, cartRepository), IRequestHandler<RemoveProductCartCommand>
 {
-    private readonly CartContext _context = context;
-
     public async Task Handle(RemoveProductCartCommand request, CancellationToken cancellationToken)
     {
-        var cart = await _context.Carts
-                                 .Include(c => c.Products)
-                                 .FirstAsync(c => c.UserId == GetUserId() && !c.IsDeleted, cancellationToken);
-
-        if(!cart.Products.Any(x=>x.ProductId == request.ProductId))
-        {
-            Notify("Esse produto não se encontra no carrinho");
+        var cart = await GetCartAsync(cancellationToken);
+        if (!ProductExistsOrNotify(cart, request.Id))
             return;
+
+        cart!.RemoveOrDecreaseProduct(request.Id);
+        await CartRepository.SaveAsync(cart, cancellationToken);
+    }
+
+    private bool ProductExistsOrNotify(Domain.AggregatesModel.CartAggregate.Cart? cart, Guid productId)
+    {
+        if (cart is null)
+        {
+            Notify("Carrinho não encontrado.");
+            return false;
         }
 
-        var productCart = cart.Products.FirstOrDefault(p => p.ProductId == request.ProductId)!;
-        cart.RemoveProduct(productCart);
-        _context.ProductsCarts.Remove(productCart);
+        if (cart.Products.Any(p => p.Id == productId))
+            return true;
 
-        await _context.CommitAsync(cancellationToken);
+        Notify("Esse produto não se encontra no carrinho");
+        return false;
     }
 }

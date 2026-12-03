@@ -2,18 +2,25 @@ namespace EShop.Cart.TestShared;
 
 public static class CartFactory
 {
-    public static Product CreateProduct(string name = "Camisa", int quantityInStock = 10, decimal price = 100m)
+    public static Product CreateProduct(string name = "Camisa", decimal price = 100m, int quantity = 1)
     {
-        return new Product(Guid.NewGuid(), name, quantityInStock, price);
+        return new Product(Guid.NewGuid(), name, price, quantity);
     }
 
-    public static ProductCart CreateProductCart(Product product)
+    public static Product CreateProduct(Guid id, string name = "Camisa", decimal price = 100m, int quantity = 1)
     {
-        return new ProductCart(product.Id, product.Name, product.QuantityInStock, product.Price);
+        return new Product(id, name, price, quantity);
     }
 
     public static CartEntity CreateCart(Guid userId)
     {
         return new CartEntity(userId);
+    }
+
+    public static CartEntity CreateCartWithProduct(Guid userId, Product product)
+    {
+        var cart = CreateCart(userId);
+        cart.AddOrIncreaseProduct(product);
+        return cart;
     }
 }
