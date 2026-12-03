@@ -1,3 +1,3 @@
 ﻿namespace EShop.Cart.Application.Commands;
 
-public record RemoveProductCartCommand(Guid Id) : IRequest;
+public record RemoveProductCartCommand(string UserIdentifier, Guid Id) : ICommandRequest;

@@ -1,8 +1,7 @@
 ﻿namespace EShop.Cart.Application.Commands.Handlers;
 
-public class CommandHandlerBase(INotifier notificador, IHttpContextAccessor httpContext)
+public class CommandHandlerBase(INotifier notificador)
 {
-    private readonly IHttpContextAccessor _httpContextAccessor = httpContext;
     private readonly INotifier _notifier = notificador;
 
     protected bool TheEntityIsValid<TV, TE>(TV validacao, TE entidade) where TV : AbstractValidator<TE> where TE : Entity
@@ -28,10 +27,5 @@ public class CommandHandlerBase(INotifier notificador, IHttpContextAccessor http
     protected void Notify(string menssagem)
     {
         _notifier.Handle(new Notification(menssagem));
-    }
-
-    protected Guid GetUserId()
-    {
-        return Guid.Parse(_httpContextAccessor.HttpContext!.User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
     }
 }

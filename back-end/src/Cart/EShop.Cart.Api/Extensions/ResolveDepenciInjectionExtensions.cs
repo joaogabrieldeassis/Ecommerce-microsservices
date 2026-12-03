@@ -4,7 +4,6 @@ public static class ResolveDepenciInjectionExtensions
 {
     public static IServiceCollection ResolveDepenciInjection(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddHttpContextAccessor();
         services.ResolveDependiciInjection();
         services.ResolveCommands();
         services.AddCartRedis(configuration);
@@ -24,6 +23,8 @@ public static class ResolveDepenciInjectionExtensions
     {
         services.AddScoped<IRequestHandler<AddProductInCartCommand>, AddProductInCartCommandHandler>();
         services.AddScoped<IRequestHandler<RemoveProductCartCommand>, RemoveProductCartCommandHandler>();
+        services.AddScoped<IValidator<AddProductInCartCommand>, AddProductInCartCommandValidation>();
+        services.AddScoped<IValidator<RemoveProductCartCommand>, RemoveProductCartCommandValidation>();
 
         return services;
     }

@@ -7,13 +7,13 @@ public class Cart : Entity, IAggregateRoot
 {
     public Cart() { }
 
-    public Cart(Guid userId)
+    public Cart(string userIdentifier)
     {
-        UserId = userId;
+        UserIdentifier = userIdentifier;
         IsDeleted = false;
     }
 
-    public Guid UserId { get; private set; }
+    public string UserIdentifier { get; private set; } = string.Empty;
     public bool IsDeleted { get; private set; }
     public List<Product> Products { get; private set; } = [];
     public decimal TotalValue { get; private set; }

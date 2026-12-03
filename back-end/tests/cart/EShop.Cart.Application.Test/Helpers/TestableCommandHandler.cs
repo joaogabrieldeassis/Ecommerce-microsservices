@@ -1,13 +1,7 @@
 namespace EShop.Cart.Application.Test.Helpers;
 
-public class TestableCommandHandler(INotifier notifier, IHttpContextAccessor httpContext)
-    : CommandHandlerBase(notifier, httpContext)
+public class TestableCommandHandler(INotifier notifier) : CommandHandlerBase(notifier)
 {
-    public Guid GetUserIdPublic()
-    {
-        return GetUserId();
-    }
-
     public void NotifyPublic(string message)
     {
         Notify(message);

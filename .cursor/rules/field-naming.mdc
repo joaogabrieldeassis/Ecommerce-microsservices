@@ -1,0 +1,23 @@
+---
+description: Campos de classe começam com underscore e letra minúscula
+globs: **/*.cs
+alwaysApply: true
+---
+
+# Nomenclatura de Campos
+
+Campos a nível de classe (instância ou estáticos) devem começar com `_`
+seguido de letra minúscula (camelCase).
+
+```csharp
+// ❌ BAD
+protected readonly ICartRepository CartRepository = cartRepository;
+private readonly INotifier Notifier = notifier;
+
+// ✅ GOOD
+protected readonly ICartRepository _cartRepository = cartRepository;
+private readonly INotifier _notifier = notifier;
+```
+
+Parâmetros de construtor/métodos e variáveis locais continuam em camelCase
+sem underscore.
