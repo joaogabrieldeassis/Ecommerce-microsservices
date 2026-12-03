@@ -5,114 +5,122 @@ public class AddProductInCartCommandHandlerTests
     private readonly Guid _userId = Guid.NewGuid();
     private readonly INotifier _notifier = new Notifier();
 
-    private AddProductInCartCommandHandler CreateHandler(CartContext context)
+    private AddProductInCartCommandHandler CreateHandler(ICartRepository repository)
     {
-        return new AddProductInCartCommandHandler(_notifier, context, HttpContextAccessorFactory.Create(_userId));
+        return new AddProductInCartCommandHandler(_notifier, repository, HttpContextAccessorFactory.Create(_userId));
+    }
+
+    private static AddProductInCartCommand CreateCommand(Guid id, int quantity = 1, decimal price = 100m)
+    {
+        return new AddProductInCartCommand(id, "Camisa", price, quantity);
     }
 
     [Fact]
-    public async Task AddProductInCartCommandHandler_Handle_ProductNotFound_Notifies()
-    {
-        //Arrange
-        var context = await CartSeeder.WithEmptyCartAsync(_userId);
-        var handler = CreateHandler(context);
-
-        //Act
-        await handler.Handle(new AddProductInCartCommand(Guid.NewGuid()), CancellationToken.None);
-
-        //Assert
-        Assert.True(_notifier.HasNotification());
-    }
-
-    [Fact]
-    public async Task AddProductInCartCommandHandler_Handle_ProductNotFound_DoesNotAddProductCart()
+    public async Task AddProductInCartCommandHandler_Handle_NoCart_CreatesCart()
     {
         //Arrange
-        var context = await CartSeeder.WithEmptyCartAsync(_userId);
-        var handler = CreateHandler(context);
+        var repository = new InMemoryCartRepository();
+        var handler = CreateHandler(repository);
+        var productId = Guid.NewGuid();
 
         //Act
-        await handler.Handle(new AddProductInCartCommand(Guid.NewGuid()), CancellationToken.None);
+        await handler.Handle(CreateCommand(productId), CancellationToken.None);
 
         //Assert
-        Assert.Empty(context.ProductsCarts);
+        Assert.NotNull(await repository.GetByUserIdAsync(_userId));
     }
 
     [Fact]
-    public async Task AddProductInCartCommandHandler_Handle_ProductAlreadyInCart_Notifies()
+    public async Task AddProductInCartCommandHandler_Handle_NoCart_AddsProduct()
+    {
+        //Arrange
+        var repository = new InMemoryCartRepository();
+        var handler = CreateHandler(repository);
+        var productId = Guid.NewGuid();
+
+        //Act
+        await handler.Handle(CreateCommand(productId), CancellationToken.None);
+
+        //Assert
+        var cart = await repository.GetByUserIdAsync(_userId);
+        Assert.Contains(cart!.Products, p => p.Id == productId);
+    }
+
+    [Fact]
+    public async Task AddProductInCartCommandHandler_Handle_NewProduct_AddsToExistingCart()
+    {
+        //Arrange
+        var repository = await CartSeeder.WithEmptyCartAsync(_userId);
+        var handler = CreateHandler(repository);
+        var productId = Guid.NewGuid();
+
+        //Act
+        await handler.Handle(CreateCommand(productId), CancellationToken.None);
+
+        //Assert
+        var cart = await CartSeeder.LoadCartAsync(repository, _userId);
+        Assert.Contains(cart!.Products, p => p.Id == productId);
+    }
+
+    [Fact]
+    public async Task AddProductInCartCommandHandler_Handle_ExistingProduct_IncrementsQuantity()
+    {
+        //Arrange
+        var product = CartFactory.CreateProduct(quantity: 1);
+        var repository = await CartSeeder.WithCartAsync(_userId, product);
+        var handler = CreateHandler(repository);
+
+        //Act
+        await handler.Handle(CreateCommand(product.Id, quantity: 2), CancellationToken.None);
+
+        //Assert
+        var cart = await CartSeeder.LoadCartAsync(repository, _userId);
+        Assert.Equal(3, cart!.Products.Single().Quantity);
+    }
+
+    [Fact]
+    public async Task AddProductInCartCommandHandler_Handle_ExistingProduct_DoesNotDuplicate()
     {
         //Arrange
         var product = CartFactory.CreateProduct();
-        var context = await CartSeeder.WithCartAsync(_userId, product);
-        var handler = CreateHandler(context);
+        var repository = await CartSeeder.WithCartAsync(_userId, product);
+        var handler = CreateHandler(repository);
 
         //Act
-        await handler.Handle(new AddProductInCartCommand(product.Id), CancellationToken.None);
+        await handler.Handle(CreateCommand(product.Id), CancellationToken.None);
 
         //Assert
-        Assert.True(_notifier.HasNotification());
-    }
-
-    [Fact]
-    public async Task AddProductInCartCommandHandler_Handle_ProductAlreadyInCart_DoesNotDuplicate()
-    {
-        //Arrange
-        var product = CartFactory.CreateProduct();
-        var context = await CartSeeder.WithCartAsync(_userId, product);
-        var handler = CreateHandler(context);
-
-        //Act
-        await handler.Handle(new AddProductInCartCommand(product.Id), CancellationToken.None);
-
-        //Assert
-        var cart = await CartSeeder.LoadCartAsync(context, _userId);
+        var cart = await CartSeeder.LoadCartAsync(repository, _userId);
         Assert.Single(cart!.Products);
-    }
-
-    [Fact]
-    public async Task AddProductInCartCommandHandler_Handle_ValidProduct_AddsProductToCart()
-    {
-        //Arrange
-        var product = CartFactory.CreateProduct();
-        var context = await CartSeeder.WithEmptyCartAndProductAsync(_userId, product);
-        var handler = CreateHandler(context);
-
-        //Act
-        await handler.Handle(new AddProductInCartCommand(product.Id), CancellationToken.None);
-
-        //Assert
-        var cart = await CartSeeder.LoadCartAsync(context, _userId);
-        Assert.Contains(cart!.Products, p => p.ProductId == product.Id);
-    }
-
-    [Fact]
-    public async Task AddProductInCartCommandHandler_Handle_ValidProduct_PersistsProductCart()
-    {
-        //Arrange
-        var product = CartFactory.CreateProduct();
-        var context = await CartSeeder.WithEmptyCartAndProductAsync(_userId, product);
-        var handler = CreateHandler(context);
-
-        //Act
-        await handler.Handle(new AddProductInCartCommand(product.Id), CancellationToken.None);
-
-        //Assert
-        Assert.Single(context.ProductsCarts);
     }
 
     [Fact]
     public async Task AddProductInCartCommandHandler_Handle_ValidProduct_UpdatesCartTotalValue()
     {
         //Arrange
-        var product = CartFactory.CreateProduct(price: 100m);
-        var context = await CartSeeder.WithEmptyCartAndProductAsync(_userId, product);
-        var handler = CreateHandler(context);
+        var repository = await CartSeeder.WithEmptyCartAsync(_userId);
+        var handler = CreateHandler(repository);
 
         //Act
-        await handler.Handle(new AddProductInCartCommand(product.Id), CancellationToken.None);
+        await handler.Handle(CreateCommand(Guid.NewGuid(), quantity: 2, price: 50m), CancellationToken.None);
 
         //Assert
-        var cart = await CartSeeder.LoadCartAsync(context, _userId);
+        var cart = await CartSeeder.LoadCartAsync(repository, _userId);
         Assert.Equal(100m, cart!.TotalValue);
+    }
+
+    [Fact]
+    public async Task AddProductInCartCommandHandler_Handle_ValidProduct_SetsUserId()
+    {
+        //Arrange
+        var repository = new InMemoryCartRepository();
+        var handler = CreateHandler(repository);
+
+        //Act
+        await handler.Handle(CreateCommand(Guid.NewGuid()), CancellationToken.None);
+
+        //Assert
+        var cart = await repository.GetByUserIdAsync(_userId);
+        Assert.Equal(_userId, cart!.UserId);
     }
 }

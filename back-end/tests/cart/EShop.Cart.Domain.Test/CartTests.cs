@@ -42,122 +42,129 @@ public class CartTests
     }
 
     [Fact]
-    public void Cart_AddProduct_AddsProductToList()
+    public void Cart_AddOrIncreaseProduct_AddsProductToList()
     {
         //Arrange
         var cart = new CartEntity(Guid.NewGuid());
-        var productCart = CartFactory.CreateProductCart(CartFactory.CreateProduct());
+        var product = CartFactory.CreateProduct();
 
         //Act
-        cart.AddProduct(productCart);
+        cart.AddOrIncreaseProduct(product);
 
         //Assert
-        Assert.Contains(productCart, cart.Products);
+        Assert.Contains(product, cart.Products);
     }
 
     [Fact]
-    public void Cart_AddProduct_UpdatesTotalValue()
+    public void Cart_AddOrIncreaseProduct_UpdatesTotalValue()
     {
         //Arrange
         var cart = new CartEntity(Guid.NewGuid());
-        var productCart = CartFactory.CreateProductCart(CartFactory.CreateProduct(price: 50m));
 
         //Act
-        cart.AddProduct(productCart);
+        cart.AddOrIncreaseProduct(CartFactory.CreateProduct(price: 50m, quantity: 1));
 
         //Assert
         Assert.Equal(50m, cart.TotalValue);
     }
 
     [Fact]
-    public void Cart_AddProduct_MultipleProducts_SumsTotalValue()
+    public void Cart_AddOrIncreaseProduct_ExistingProduct_IncrementsQuantity()
+    {
+        //Arrange
+        var productId = Guid.NewGuid();
+        var cart = new CartEntity(Guid.NewGuid());
+        cart.AddOrIncreaseProduct(CartFactory.CreateProduct(productId, quantity: 1));
+
+        //Act
+        cart.AddOrIncreaseProduct(CartFactory.CreateProduct(productId, quantity: 2));
+
+        //Assert
+        Assert.Equal(3, cart.Products.Single().Quantity);
+    }
+
+    [Fact]
+    public void Cart_AddOrIncreaseProduct_MultipleProducts_SumsTotalValue()
     {
         //Arrange
         var cart = new CartEntity(Guid.NewGuid());
 
         //Act
-        cart.AddProduct(CartFactory.CreateProductCart(CartFactory.CreateProduct(price: 50m)));
-        cart.AddProduct(CartFactory.CreateProductCart(CartFactory.CreateProduct(price: 30m)));
+        cart.AddOrIncreaseProduct(CartFactory.CreateProduct(price: 50m));
+        cart.AddOrIncreaseProduct(CartFactory.CreateProduct(price: 30m));
 
         //Assert
         Assert.Equal(80m, cart.TotalValue);
     }
 
     [Fact]
-    public void Cart_RemoveProduct_RemovesFromList()
+    public void Cart_RemoveOrDecreaseProduct_QuantityGreaterThanOne_DecrementsQuantity()
     {
         //Arrange
-        var cart = new CartEntity(Guid.NewGuid());
-        var productCart = CartFactory.CreateProductCart(CartFactory.CreateProduct());
-        cart.AddProduct(productCart);
+        var product = CartFactory.CreateProduct(quantity: 3);
+        var cart = CartFactory.CreateCartWithProduct(Guid.NewGuid(), product);
 
         //Act
-        cart.RemoveProduct(productCart);
+        cart.RemoveOrDecreaseProduct(product.Id);
 
         //Assert
-        Assert.DoesNotContain(productCart, cart.Products);
+        Assert.Equal(2, product.Quantity);
     }
 
     [Fact]
-    public void Cart_RemoveProduct_UpdatesTotalValue()
+    public void Cart_RemoveOrDecreaseProduct_QuantityGreaterThanOne_KeepsProduct()
     {
         //Arrange
-        var cart = new CartEntity(Guid.NewGuid());
-        var productCart = CartFactory.CreateProductCart(CartFactory.CreateProduct(price: 50m));
-        cart.AddProduct(productCart);
+        var product = CartFactory.CreateProduct(quantity: 2);
+        var cart = CartFactory.CreateCartWithProduct(Guid.NewGuid(), product);
 
         //Act
-        cart.RemoveProduct(productCart);
+        cart.RemoveOrDecreaseProduct(product.Id);
+
+        //Assert
+        Assert.Contains(product, cart.Products);
+    }
+
+    [Fact]
+    public void Cart_RemoveOrDecreaseProduct_QuantityGreaterThanOne_UpdatesTotalValue()
+    {
+        //Arrange
+        var product = CartFactory.CreateProduct(price: 40m, quantity: 2);
+        var cart = CartFactory.CreateCartWithProduct(Guid.NewGuid(), product);
+
+        //Act
+        cart.RemoveOrDecreaseProduct(product.Id);
+
+        //Assert
+        Assert.Equal(40m, cart.TotalValue);
+    }
+
+    [Fact]
+    public void Cart_RemoveOrDecreaseProduct_QuantityOne_RemovesProduct()
+    {
+        //Arrange
+        var product = CartFactory.CreateProduct(quantity: 1);
+        var cart = CartFactory.CreateCartWithProduct(Guid.NewGuid(), product);
+
+        //Act
+        cart.RemoveOrDecreaseProduct(product.Id);
+
+        //Assert
+        Assert.DoesNotContain(product, cart.Products);
+    }
+
+    [Fact]
+    public void Cart_RemoveOrDecreaseProduct_QuantityOne_UpdatesTotalValue()
+    {
+        //Arrange
+        var product = CartFactory.CreateProduct(price: 50m, quantity: 1);
+        var cart = CartFactory.CreateCartWithProduct(Guid.NewGuid(), product);
+
+        //Act
+        cart.RemoveOrDecreaseProduct(product.Id);
 
         //Assert
         Assert.Equal(0m, cart.TotalValue);
-    }
-
-    [Fact]
-    public void Cart_IncreaseQuantityProduct_IncrementsProductQuantity()
-    {
-        //Arrange
-        var product = CartFactory.CreateProduct();
-        var cart = new CartEntity(Guid.NewGuid());
-        var productCart = CartFactory.CreateProductCart(product);
-        cart.AddProduct(productCart);
-
-        //Act
-        cart.IncreaseQuantityProduct(product.Id);
-
-        //Assert
-        Assert.Equal(2, productCart.Quantity);
-    }
-
-    [Fact]
-    public void Cart_IncreaseQuantityProduct_UpdatesTotalValue()
-    {
-        //Arrange
-        var product = CartFactory.CreateProduct(price: 40m);
-        var cart = new CartEntity(Guid.NewGuid());
-        cart.AddProduct(CartFactory.CreateProductCart(product));
-
-        //Act
-        cart.IncreaseQuantityProduct(product.Id);
-
-        //Assert
-        Assert.Equal(80m, cart.TotalValue);
-    }
-
-    [Fact]
-    public void Cart_DecreaseQuantityProduct_DecrementsProductQuantity()
-    {
-        //Arrange
-        var product = CartFactory.CreateProduct();
-        var cart = new CartEntity(Guid.NewGuid());
-        var productCart = CartFactory.CreateProductCart(product);
-        cart.AddProduct(productCart);
-
-        //Act
-        cart.DecreaseQuantityProduct(product.Id);
-
-        //Assert
-        Assert.Equal(0, productCart.Quantity);
     }
 
     [Fact]

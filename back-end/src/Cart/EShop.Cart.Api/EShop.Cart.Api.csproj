@@ -8,18 +8,12 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\Shared\EShop.Shared.Api\EShop.Shared.Api.csproj" />
-		<ProjectReference Include="..\..\Shared\EShop.Shared.EventBus\EShop.Shared.EventBus.csproj" />
 		<ProjectReference Include="..\..\Shared\EShop.Shared\EShop.Shared.csproj" />
 		<ProjectReference Include="..\EShop.Cart.Application\EShop.Cart.Application.csproj" />
+		<ProjectReference Include="..\EShop.Cart.Infraestructure.Data\EShop.Cart.Infraestructure.Data.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.0" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0">
-			<PrivateAssets>all</PrivateAssets>
-			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-		</PackageReference>
-		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.0" />
 		<PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
 	</ItemGroup>
 

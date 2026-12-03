@@ -6,6 +6,7 @@ namespace EShop.Cart.Domain.AggregatesModel.CartAggregate;
 public class Cart : Entity, IAggregateRoot
 {
     public Cart() { }
+
     public Cart(Guid userId)
     {
         UserId = userId;
@@ -14,44 +15,43 @@ public class Cart : Entity, IAggregateRoot
 
     public Guid UserId { get; private set; }
     public bool IsDeleted { get; private set; }
-    public List<ProductCart> Products { get; private set; } = [];
+    public List<Product> Products { get; private set; } = [];
     public decimal TotalValue { get; private set; }
 
-    public void AddProduct(ProductCart product)
+    public void AddOrIncreaseProduct(Product product)
     {
-        Products.Add(product);
-        UpdateTotalValue();
-    }
-
-    public void RemoveProduct(ProductCart product)
-    {
-        Products.Remove(product);
-        UpdateTotalValue();
-    }
-
-    public void IncreaseQuantityProduct(Guid productId)
-    {
-        var product = Products.FirstOrDefault(p => p.ProductId == productId);
-        product!.IncreaseQuantity();
+        var existing = Products.FirstOrDefault(p => p.Id == product.Id);
+        if (existing is null)
+            Products.Add(product);
+        else
+            existing.IncreaseQuantity(product.Quantity);
 
         UpdateTotalValue();
     }
 
-    public void DecreaseQuantityProduct(Guid productId)
+    public void RemoveOrDecreaseProduct(Guid productId)
     {
-        var product = Products.FirstOrDefault(p => p.ProductId == productId);
-        product!.DecreaseQuantity();
+        var product = FindProduct(productId);
+        if (product.Quantity > 1)
+            product.DecreaseQuantity();
+        else
+            Products.Remove(product);
 
         UpdateTotalValue();
-    }
-
-    private void UpdateTotalValue()
-    {
-        TotalValue = Products.Sum(p => p.TotalValue);
     }
 
     public void Delete()
     {
         IsDeleted = true;
+    }
+
+    private Product FindProduct(Guid productId)
+    {
+        return Products.First(p => p.Id == productId);
+    }
+
+    private void UpdateTotalValue()
+    {
+        TotalValue = Products.Sum(p => p.TotalValue);
     }
 }

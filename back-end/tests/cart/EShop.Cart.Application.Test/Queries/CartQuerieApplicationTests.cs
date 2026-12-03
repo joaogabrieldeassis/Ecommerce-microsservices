@@ -4,17 +4,17 @@ public class CartQuerieApplicationTests
 {
     private readonly Guid _userId = Guid.NewGuid();
 
-    private CartQuerieApplication CreateQuerie(CartContext context)
+    private CartQuerieApplication CreateQuerie(ICartRepository repository)
     {
-        return new CartQuerieApplication(context, HttpContextAccessorFactory.Create(_userId));
+        return new CartQuerieApplication(repository, HttpContextAccessorFactory.Create(_userId));
     }
 
     [Fact]
     public async Task CartQuerieApplication_GetCartUserAsync_ExistingCart_ReturnsCart()
     {
         //Arrange
-        var context = await CartSeeder.WithCartAsync(_userId, CartFactory.CreateProduct());
-        var querie = CreateQuerie(context);
+        var repository = await CartSeeder.WithCartAsync(_userId, CartFactory.CreateProduct());
+        var querie = CreateQuerie(repository);
 
         //Act
         var result = await querie.GetCartUserAsync(CancellationToken.None);
@@ -27,8 +27,7 @@ public class CartQuerieApplicationTests
     public async Task CartQuerieApplication_GetCartUserAsync_NoCart_ReturnsNull()
     {
         //Arrange
-        var context = TestContextFactory.CreateContext();
-        var querie = CreateQuerie(context);
+        var querie = CreateQuerie(new InMemoryCartRepository());
 
         //Act
         var result = await querie.GetCartUserAsync(CancellationToken.None);
@@ -41,10 +40,11 @@ public class CartQuerieApplicationTests
     public async Task CartQuerieApplication_GetCartUserAsync_DeletedCart_ReturnsNull()
     {
         //Arrange
-        var context = await CartSeeder.WithCartAsync(_userId, CartFactory.CreateProduct());
-        (await CartSeeder.LoadCartAsync(context, _userId))!.Delete();
-        await context.SaveChangesAsync();
-        var querie = CreateQuerie(context);
+        var repository = await CartSeeder.WithCartAsync(_userId, CartFactory.CreateProduct());
+        var cart = (await CartSeeder.LoadCartAsync(repository, _userId))!;
+        cart.Delete();
+        await repository.SaveAsync(cart);
+        var querie = CreateQuerie(repository);
 
         //Act
         var result = await querie.GetCartUserAsync(CancellationToken.None);
@@ -57,8 +57,8 @@ public class CartQuerieApplicationTests
     public async Task CartQuerieApplication_GetCartUserAsync_OtherUserCart_ReturnsNull()
     {
         //Arrange
-        var context = await CartSeeder.WithCartAsync(Guid.NewGuid(), CartFactory.CreateProduct());
-        var querie = CreateQuerie(context);
+        var repository = await CartSeeder.WithCartAsync(Guid.NewGuid(), CartFactory.CreateProduct());
+        var querie = CreateQuerie(repository);
 
         //Act
         var result = await querie.GetCartUserAsync(CancellationToken.None);
@@ -71,8 +71,8 @@ public class CartQuerieApplicationTests
     public async Task CartQuerieApplication_GetCartUserAsync_ExistingCart_IncludesProducts()
     {
         //Arrange
-        var context = await CartSeeder.WithCartAsync(_userId, CartFactory.CreateProduct());
-        var querie = CreateQuerie(context);
+        var repository = await CartSeeder.WithCartAsync(_userId, CartFactory.CreateProduct());
+        var querie = CreateQuerie(repository);
 
         //Act
         var result = await querie.GetCartUserAsync(CancellationToken.None);
@@ -85,8 +85,8 @@ public class CartQuerieApplicationTests
     public async Task CartQuerieApplication_GetCartUserAsync_ExistingCart_ReturnsCurrentUserCart()
     {
         //Arrange
-        var context = await CartSeeder.WithCartAsync(_userId, CartFactory.CreateProduct());
-        var querie = CreateQuerie(context);
+        var repository = await CartSeeder.WithCartAsync(_userId, CartFactory.CreateProduct());
+        var querie = CreateQuerie(repository);
 
         //Act
         var result = await querie.GetCartUserAsync(CancellationToken.None);

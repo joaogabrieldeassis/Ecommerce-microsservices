@@ -11,6 +11,11 @@ public class CartControllerTests
         return new CartController(_notifier, _mediator.Object, _querie.Object);
     }
 
+    private static AddProductInCartCommand CreateAddCommand()
+    {
+        return new AddProductInCartCommand(Guid.NewGuid(), "Camisa", 100m, 1);
+    }
+
     [Fact]
     public async Task CartController_GetCartAsync_ExistingCart_ReturnsOk()
     {
@@ -40,37 +45,7 @@ public class CartControllerTests
     }
 
     [Fact]
-    public async Task CartController_AddItemCartAsync_NoCart_SendsCreateCartCommand()
-    {
-        //Arrange
-        _querie.Setup(q => q.GetCartUserAsync(It.IsAny<CancellationToken>())).ReturnsAsync((CartEntity?)null);
-        _mediator.Setup(m => m.Send(It.IsAny<CreateCartCommand>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
-        var controller = CreateController();
-
-        //Act
-        await controller.AddItemCartAsync(new AddProductInCartCommand(Guid.NewGuid()), CancellationToken.None);
-
-        //Assert
-        _mediator.Verify(m => m.Send(It.IsAny<CreateCartCommand>(), It.IsAny<CancellationToken>()), Times.Once);
-    }
-
-    [Fact]
-    public async Task CartController_AddItemCartAsync_NoCart_DoesNotSendAddProduct()
-    {
-        //Arrange
-        _querie.Setup(q => q.GetCartUserAsync(It.IsAny<CancellationToken>())).ReturnsAsync((CartEntity?)null);
-        _mediator.Setup(m => m.Send(It.IsAny<CreateCartCommand>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
-        var controller = CreateController();
-
-        //Act
-        await controller.AddItemCartAsync(new AddProductInCartCommand(Guid.NewGuid()), CancellationToken.None);
-
-        //Assert
-        _mediator.Verify(m => m.Send(It.IsAny<AddProductInCartCommand>(), It.IsAny<CancellationToken>()), Times.Never);
-    }
-
-    [Fact]
-    public async Task CartController_AddItemCartAsync_ExistingCart_SendsAddProductCommand()
+    public async Task CartController_AddItemCartAsync_SendsAddProductCommand()
     {
         //Arrange
         _querie.Setup(q => q.GetCartUserAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new CartEntity(Guid.NewGuid()));
@@ -78,14 +53,30 @@ public class CartControllerTests
         var controller = CreateController();
 
         //Act
-        await controller.AddItemCartAsync(new AddProductInCartCommand(Guid.NewGuid()), CancellationToken.None);
+        await controller.AddItemCartAsync(CreateAddCommand(), CancellationToken.None);
 
         //Assert
         _mediator.Verify(m => m.Send(It.IsAny<AddProductInCartCommand>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
-    public async Task CartController_AddItemCartAsync_ExistingCart_DoesNotSendCreate()
+    public async Task CartController_AddItemCartAsync_ReturnsCartFromQuerie()
+    {
+        //Arrange
+        var cart = new CartEntity(Guid.NewGuid());
+        _querie.Setup(q => q.GetCartUserAsync(It.IsAny<CancellationToken>())).ReturnsAsync(cart);
+        _mediator.Setup(m => m.Send(It.IsAny<AddProductInCartCommand>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+        var controller = CreateController();
+
+        //Act
+        var result = await controller.AddItemCartAsync(CreateAddCommand(), CancellationToken.None);
+
+        //Assert
+        Assert.IsType<OkObjectResult>(result);
+    }
+
+    [Fact]
+    public async Task CartController_AddItemCartAsync_CallsQuerieAfterSend()
     {
         //Arrange
         _querie.Setup(q => q.GetCartUserAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new CartEntity(Guid.NewGuid()));
@@ -93,21 +84,22 @@ public class CartControllerTests
         var controller = CreateController();
 
         //Act
-        await controller.AddItemCartAsync(new AddProductInCartCommand(Guid.NewGuid()), CancellationToken.None);
+        await controller.AddItemCartAsync(CreateAddCommand(), CancellationToken.None);
 
         //Assert
-        _mediator.Verify(m => m.Send(It.IsAny<CreateCartCommand>(), It.IsAny<CancellationToken>()), Times.Never);
+        _querie.Verify(q => q.GetCartUserAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
     public async Task CartController_RemoveItemCartAsync_ValidCommand_SendsCommand()
     {
         //Arrange
+        _querie.Setup(q => q.GetCartUserAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new CartEntity(Guid.NewGuid()));
         _mediator.Setup(m => m.Send(It.IsAny<RemoveProductCartCommand>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
         var controller = CreateController();
 
         //Act
-        await controller.RemoveItemCartAsync(new RemoveProductCartCommand(Guid.NewGuid()));
+        await controller.RemoveItemCartAsync(new RemoveProductCartCommand(Guid.NewGuid()), CancellationToken.None);
 
         //Assert
         _mediator.Verify(m => m.Send(It.IsAny<RemoveProductCartCommand>(), It.IsAny<CancellationToken>()), Times.Once);
@@ -117,41 +109,29 @@ public class CartControllerTests
     public async Task CartController_RemoveItemCartAsync_ValidCommand_ReturnsOk()
     {
         //Arrange
+        _querie.Setup(q => q.GetCartUserAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new CartEntity(Guid.NewGuid()));
         _mediator.Setup(m => m.Send(It.IsAny<RemoveProductCartCommand>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
         var controller = CreateController();
 
         //Act
-        var result = await controller.RemoveItemCartAsync(new RemoveProductCartCommand(Guid.NewGuid()));
+        var result = await controller.RemoveItemCartAsync(new RemoveProductCartCommand(Guid.NewGuid()), CancellationToken.None);
 
         //Assert
         Assert.IsType<OkObjectResult>(result);
     }
 
     [Fact]
-    public async Task CartController_IncreaseQuantity_SendsCommand()
+    public async Task CartController_RemoveItemCartAsync_CallsQuerieAfterSend()
     {
         //Arrange
-        _mediator.Setup(m => m.Send(It.IsAny<IncreaseQuantityProductCartCommand>(), It.IsAny<CancellationToken>())).ReturnsAsync(new CartEntity(Guid.NewGuid()));
+        _querie.Setup(q => q.GetCartUserAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new CartEntity(Guid.NewGuid()));
+        _mediator.Setup(m => m.Send(It.IsAny<RemoveProductCartCommand>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
         var controller = CreateController();
 
         //Act
-        await controller.IncreaseQuantityProductCartCommandAsync(new IncreaseQuantityProductCartCommand(Guid.NewGuid()), CancellationToken.None);
+        await controller.RemoveItemCartAsync(new RemoveProductCartCommand(Guid.NewGuid()), CancellationToken.None);
 
         //Assert
-        _mediator.Verify(m => m.Send(It.IsAny<IncreaseQuantityProductCartCommand>(), It.IsAny<CancellationToken>()), Times.Once);
-    }
-
-    [Fact]
-    public async Task CartController_DecreaseQuantity_SendsCommand()
-    {
-        //Arrange
-        _mediator.Setup(m => m.Send(It.IsAny<DecreaseQuantityProductCartCommand>(), It.IsAny<CancellationToken>())).ReturnsAsync(new CartEntity(Guid.NewGuid()));
-        var controller = CreateController();
-
-        //Act
-        await controller.DecreaseQuantityProductCartCommandAsync(new DecreaseQuantityProductCartCommand(Guid.NewGuid()), CancellationToken.None);
-
-        //Assert
-        _mediator.Verify(m => m.Send(It.IsAny<DecreaseQuantityProductCartCommand>(), It.IsAny<CancellationToken>()), Times.Once);
+        _querie.Verify(q => q.GetCartUserAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 }
