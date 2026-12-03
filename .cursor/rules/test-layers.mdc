@@ -10,10 +10,10 @@ Cada camada do projeto deve ter sua própria camada (projeto) de testes.
 É proibido um único projeto de testes concentrar os testes de todas as
 camadas.
 
-## Estrutura (pasta raiz e solution)
+## Estrutura (pasta back-end e solution)
 
 ```
-tests/
+back-end/tests/
   cart/
     EShop.Cart.Domain.Test/
     EShop.Cart.Application.Test/

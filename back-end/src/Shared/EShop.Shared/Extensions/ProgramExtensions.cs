@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 
 namespace EShop.Shared.Extensions;
 
@@ -14,35 +14,29 @@ public static class ProgramExtensions
         services.AddSwaggerGen(c =>
         {
             c.SwaggerDoc("v1", new OpenApiInfo { Title = $"{apiName} API", Version = "v1" });
-
-            c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-            {
-                Description = "Use: Bearer {seu token JWT}",
-                Name = "Authorization",
-                In = ParameterLocation.Header,
-                Type = SecuritySchemeType.Http,
-                Scheme = "bearer",
-                BearerFormat = "JWT"
-            });
-
-            c.AddSecurityRequirement(new OpenApiSecurityRequirement
-            {
-                {
-                    new OpenApiSecurityScheme
-                    {
-                        Reference = new OpenApiReference
-                        {
-                            Type = ReferenceType.SecurityScheme,
-                            Id = "Bearer"
-                        }
-                    },
-                    Array.Empty<string>()
-                }            
-            });
+            c.AddSecurityDefinition("Bearer", CreateBearerSecurityScheme());
+            c.AddSecurityRequirement(CreateBearerSecurityRequirement());
         });
 
         return services;
     }
+
+    private static OpenApiSecurityScheme CreateBearerSecurityScheme() =>
+        new()
+        {
+            Description = "Use: Bearer {seu token JWT}",
+            Name = "Authorization",
+            In = ParameterLocation.Header,
+            Type = SecuritySchemeType.Http,
+            Scheme = "bearer",
+            BearerFormat = "JWT"
+        };
+
+    private static Func<OpenApiDocument, OpenApiSecurityRequirement> CreateBearerSecurityRequirement() =>
+        doc => new OpenApiSecurityRequirement
+        {
+            [new OpenApiSecuritySchemeReference("Bearer", doc)] = []
+        };
 
     public static IServiceCollection AddAuthenticationShared(this IServiceCollection services, string key)
     {
@@ -52,20 +46,22 @@ public static class ProgramExtensions
         {
             x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
             x.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-        }).AddJwtBearer(x =>
-        {
-            x.RequireHttpsMetadata = false;
-            x.SaveToken = true;
-            x.TokenValidationParameters = new TokenValidationParameters
-            {
-                ValidateIssuerSigningKey = true,
-                IssuerSigningKey = new SymmetricSecurityKey(identitySettings.JwtSecret),
-                ValidateIssuer = false,
-                ValidateAudience = false
-            };
-        });
+        }).AddJwtBearer(x => ConfigureJwtBearer(x, identitySettings));
 
         return services;
+    }
+
+    private static void ConfigureJwtBearer(JwtBearerOptions options, IdentitySettings identitySettings)
+    {
+        options.RequireHttpsMetadata = false;
+        options.SaveToken = true;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(identitySettings.JwtSecret),
+            ValidateIssuer = false,
+            ValidateAudience = false
+        };
     }
 
     public static void CorsShared(this IApplicationBuilder app)
