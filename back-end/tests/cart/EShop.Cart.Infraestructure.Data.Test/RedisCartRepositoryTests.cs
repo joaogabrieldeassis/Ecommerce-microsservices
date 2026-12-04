@@ -78,6 +78,7 @@ public class RedisCartRepositoryTests
 
         //Assert
         Assert.Contains(cart.UserIdentifier, saved.ToString());
+        Assert.Contains(cart.Id.ToString(), saved.ToString());
     }
 
     [Fact]
@@ -100,24 +101,6 @@ public class RedisCartRepositoryTests
     }
 
     [Fact]
-    public async Task RedisCartRepository_DeleteAsync_RemovesKey()
-    {
-        //Arrange
-        var userIdentifier = Guid.NewGuid().ToString();
-        RedisKey deletedKey = default;
-        _database.Setup(d => d.KeyDeleteAsync(It.IsAny<RedisKey>(), It.IsAny<CommandFlags>()))
-                 .Callback<RedisKey, CommandFlags>((key, _) => deletedKey = key)
-                 .ReturnsAsync(true);
-        var repository = CreateRepository();
-
-        //Act
-        await repository.DeleteAsync(userIdentifier);
-
-        //Assert
-        Assert.Equal($"cart:{userIdentifier}", deletedKey.ToString());
-    }
-
-    [Fact]
     public async Task RedisCartRepository_GetByUserIdentifierAsync_ExistingKey_IncludesProducts()
     {
         //Arrange
@@ -132,5 +115,26 @@ public class RedisCartRepositoryTests
 
         //Assert
         Assert.Single(result!.Products);
+    }
+
+    [Fact]
+    public async Task RedisCartRepository_GetByUserIdentifierAsync_ExistingKey_RestoresDomainState()
+    {
+        //Arrange
+        var product = CartFactory.CreateProduct(price: 40m, quantity: 2);
+        var cart = CartFactory.CreateCartWithProduct(Guid.NewGuid().ToString(), product);
+        var payload = JsonSerializer.Serialize(cart);
+        _database.Setup(d => d.StringGetAsync(It.IsAny<RedisKey>(), It.IsAny<CommandFlags>()))
+                 .ReturnsAsync(payload);
+        var repository = CreateRepository();
+
+        //Act
+        var result = await repository.GetByUserIdentifierAsync(cart.UserIdentifier);
+
+        //Assert
+        var restored = Assert.Single(result!.Products);
+        Assert.Equal(cart.Id, result.Id);
+        Assert.Equal(product.Id, restored.Id);
+        Assert.Equal(80m, restored.TotalValue);
     }
 }

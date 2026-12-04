@@ -18,10 +18,4 @@ public class InMemoryCartRepository : ICartRepository
         _carts[cart.UserIdentifier] = cart;
         return Task.CompletedTask;
     }
-
-    public Task DeleteAsync(string userIdentifier, CancellationToken cancellationToken = default)
-    {
-        _carts.Remove(userIdentifier);
-        return Task.CompletedTask;
-    }
 }
