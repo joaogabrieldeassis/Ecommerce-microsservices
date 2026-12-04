@@ -3,11 +3,10 @@ namespace EShop.Cart.Application.Test.Commands;
 public class RemoveProductCartCommandHandlerTests
 {
     private readonly string _userIdentifier = Guid.NewGuid().ToString();
-    private readonly INotifier _notifier = new Notifier();
 
     private RemoveProductCartCommandHandler CreateHandler(ICartRepository repository)
     {
-        return new RemoveProductCartCommandHandler(_notifier, repository);
+        return new RemoveProductCartCommandHandler(repository);
     }
 
     private async Task<(InMemoryCartRepository Repository, Product Target, Product Other)> SeedTwoProductsAsync()
@@ -87,10 +86,10 @@ public class RemoveProductCartCommandHandlerTests
     }
 
     [Fact]
-    public async Task RemoveProductCartCommandHandler_Handle_ExistingProduct_DoesNotNotify()
+    public async Task RemoveProductCartCommandHandler_Handle_QuantityGreaterThanOne_UpdatesTotalValue()
     {
         //Arrange
-        var product = CartFactory.CreateProduct();
+        var product = CartFactory.CreateProduct(price: 50m, quantity: 3);
         var repository = await CartSeeder.WithCartAsync(_userIdentifier, product);
         var handler = CreateHandler(repository);
 
@@ -98,7 +97,8 @@ public class RemoveProductCartCommandHandlerTests
         await handler.Handle(new RemoveProductCartCommand(_userIdentifier, product.Id), CancellationToken.None);
 
         //Assert
-        Assert.False(_notifier.HasNotification());
+        var cart = await CartSeeder.LoadCartAsync(repository, _userIdentifier);
+        Assert.Equal(100m, cart!.TotalValue);
     }
 
     [Fact]

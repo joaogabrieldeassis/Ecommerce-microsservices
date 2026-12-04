@@ -31,7 +31,7 @@ public class Cart : Entity, IAggregateRoot
 
     public void RemoveOrDecreaseProduct(Guid productId)
     {
-        var product = FindProduct(productId);
+        var product = Products.First(p => p.Id == productId);
         if (product.Quantity > 1)
             product.DecreaseQuantity();
         else
@@ -43,11 +43,6 @@ public class Cart : Entity, IAggregateRoot
     public void Delete()
     {
         IsDeleted = true;
-    }
-
-    private Product FindProduct(Guid productId)
-    {
-        return Products.First(p => p.Id == productId);
     }
 
     private void UpdateTotalValue()

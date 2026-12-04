@@ -2,7 +2,6 @@
 global using EShop.Shared.Interfaces;
 global using EShop.Cart.Domain.AggregatesModel.CartAggregate;
 global using EShop.Cart.Domain.Interfaces;
-global using EShop.Shared.Entities;
 global using FluentValidation;
 global using FluentValidation.Results;
 global using EShop.Shared.Notifications;

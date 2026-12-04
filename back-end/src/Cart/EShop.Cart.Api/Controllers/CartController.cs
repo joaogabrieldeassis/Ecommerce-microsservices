@@ -12,9 +12,8 @@ public class CartController(INotifier notifier,
     public async Task<ActionResult> GetCartAsync(string userIdentifier, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid) return CustomResponse(ModelState);
-        var cart = await _cartQuerie.GetCartUserAsync(userIdentifier, cancellationToken);
 
-        return Ok(cart);
+        return Ok(await _cartQuerie.GetCartUserAsync(userIdentifier, cancellationToken));
     }
 
     [HttpPost("add-item-cart")]

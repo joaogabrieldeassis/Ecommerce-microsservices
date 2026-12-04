@@ -3,11 +3,10 @@ namespace EShop.Cart.Application.Test.Commands;
 public class AddProductInCartCommandHandlerTests
 {
     private readonly string _userIdentifier = Guid.NewGuid().ToString();
-    private readonly INotifier _notifier = new Notifier();
 
     private AddProductInCartCommandHandler CreateHandler(ICartRepository repository)
     {
-        return new AddProductInCartCommandHandler(_notifier, repository);
+        return new AddProductInCartCommandHandler(repository);
     }
 
     private AddProductInCartCommand CreateCommand(Guid id, int quantity = 1, decimal price = 100m)
