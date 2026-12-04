@@ -1,5 +1,6 @@
 using System.Text.Json;
 using EShop.Cart.Domain.Interfaces;
+using EShop.Cart.Infraestructure.Data.Serialization;
 using StackExchange.Redis;
 using CartEntity = EShop.Cart.Domain.AggregatesModel.CartAggregate.Cart;
 
@@ -7,10 +8,7 @@ namespace EShop.Cart.Infraestructure.Data.Repositories;
 
 public class RedisCartRepository(IConnectionMultiplexer connection) : ICartRepository
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
+    private static readonly JsonSerializerOptions _jsonOptions = DomainJsonOptions.CreateJsonOptions();
 
     private readonly IDatabase _database = connection.GetDatabase();
 
@@ -21,22 +19,17 @@ public class RedisCartRepository(IConnectionMultiplexer connection) : ICartRepos
         if (value.IsNullOrEmpty)
             return null;
 
-        var document = JsonSerializer.Deserialize<CartDocument>((string)value!, JsonOptions);
-        if (document is null || document.IsDeleted)
+        var cart = JsonSerializer.Deserialize<CartEntity>((string)value!, _jsonOptions);
+        if (cart is null || cart.IsDeleted)
             return null;
 
-        return CartDocumentMapper.ToDomain(document);
+        return cart;
     }
 
     public async Task SaveAsync(CartEntity cart, CancellationToken cancellationToken = default)
     {
-        var payload = JsonSerializer.Serialize(CartDocumentMapper.ToDocument(cart), JsonOptions);
+        var payload = JsonSerializer.Serialize(cart, _jsonOptions);
         await _database.StringSetAsync(BuildKey(cart.UserIdentifier), payload);
-    }
-
-    public async Task DeleteAsync(string userIdentifier, CancellationToken cancellationToken = default)
-    {
-        await _database.KeyDeleteAsync(BuildKey(userIdentifier));
     }
 
     private static string BuildKey(string userIdentifier) => $"cart:{userIdentifier}";
