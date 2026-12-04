@@ -1,7 +1,6 @@
 namespace EShop.Cart.Api.Controllers;
 
 [Route("api/[controller]")]
-[Authorize]
 public class CartController(INotifier notifier,
                             IMediator mediator,
                             ICartQuerieApplication cartQuerie) : MainController(notifier)
@@ -10,12 +9,11 @@ public class CartController(INotifier notifier,
     private readonly ICartQuerieApplication _cartQuerie = cartQuerie;
 
     [HttpGet("get-cart")]
-    public async Task<ActionResult> GetCartAsync(CancellationToken cancellationToken)
+    public async Task<ActionResult> GetCartAsync(string userIdentifier, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid) return CustomResponse(ModelState);
-        var cart = await _cartQuerie.GetCartUserAsync(cancellationToken);
 
-        return Ok(cart);
+        return Ok(await _cartQuerie.GetCartUserAsync(userIdentifier, cancellationToken));
     }
 
     [HttpPost("add-item-cart")]
@@ -24,7 +22,7 @@ public class CartController(INotifier notifier,
         if (!ModelState.IsValid) return CustomResponse(ModelState);
 
         await _mediator.Send(command, cancellationToken);
-        return CustomResponse(await _cartQuerie.GetCartUserAsync(cancellationToken));
+        return CustomResponse(await _cartQuerie.GetCartUserAsync(command.UserIdentifier, cancellationToken));
     }
 
     [HttpPut("remove-item-cart")]
@@ -33,6 +31,6 @@ public class CartController(INotifier notifier,
         if (!ModelState.IsValid) return CustomResponse(ModelState);
 
         await _mediator.Send(command, cancellationToken);
-        return CustomResponse(await _cartQuerie.GetCartUserAsync(cancellationToken));
+        return CustomResponse(await _cartQuerie.GetCartUserAsync(command.UserIdentifier, cancellationToken));
     }
 }

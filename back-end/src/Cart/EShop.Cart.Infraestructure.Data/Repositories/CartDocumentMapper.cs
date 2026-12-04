@@ -9,7 +9,7 @@ internal static class CartDocumentMapper
     {
         return new CartDocument
         {
-            UserId = cart.UserId,
+            UserIdentifier = cart.UserIdentifier,
             IsDeleted = cart.IsDeleted,
             TotalValue = cart.TotalValue,
             Products = cart.Products.Select(ToProductDocument).ToList()
@@ -18,7 +18,7 @@ internal static class CartDocumentMapper
 
     public static CartEntity ToDomain(CartDocument document)
     {
-        var cart = new CartEntity(document.UserId);
+        var cart = new CartEntity(document.UserIdentifier);
         foreach (var product in document.Products)
             cart.AddOrIncreaseProduct(ToProduct(product));
 

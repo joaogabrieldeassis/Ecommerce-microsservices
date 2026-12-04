@@ -14,9 +14,10 @@ public class RedisCartRepository(IConnectionMultiplexer connection) : ICartRepos
 
     private readonly IDatabase _database = connection.GetDatabase();
 
-    public async Task<CartEntity?> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<CartEntity?> GetByUserIdentifierAsync(string userIdentifier,
+                                                            CancellationToken cancellationToken = default)
     {
-        var value = await _database.StringGetAsync(BuildKey(userId));
+        var value = await _database.StringGetAsync(BuildKey(userIdentifier));
         if (value.IsNullOrEmpty)
             return null;
 
@@ -30,13 +31,13 @@ public class RedisCartRepository(IConnectionMultiplexer connection) : ICartRepos
     public async Task SaveAsync(CartEntity cart, CancellationToken cancellationToken = default)
     {
         var payload = JsonSerializer.Serialize(CartDocumentMapper.ToDocument(cart), JsonOptions);
-        await _database.StringSetAsync(BuildKey(cart.UserId), payload);
+        await _database.StringSetAsync(BuildKey(cart.UserIdentifier), payload);
     }
 
-    public async Task DeleteAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task DeleteAsync(string userIdentifier, CancellationToken cancellationToken = default)
     {
-        await _database.KeyDeleteAsync(BuildKey(userId));
+        await _database.KeyDeleteAsync(BuildKey(userIdentifier));
     }
 
-    private static string BuildKey(Guid userId) => $"cart:{userId}";
+    private static string BuildKey(string userIdentifier) => $"cart:{userIdentifier}";
 }

@@ -3,26 +3,26 @@ namespace EShop.Cart.Domain.Test;
 public class CartTests
 {
     [Fact]
-    public void Cart_Constructor_SetsUserId()
+    public void Cart_Constructor_SetsUserIdentifier()
     {
         //Arrange
-        var userId = Guid.NewGuid();
+        var userIdentifier = Guid.NewGuid().ToString();
 
         //Act
-        var cart = new CartEntity(userId);
+        var cart = new CartEntity(userIdentifier);
 
         //Assert
-        Assert.Equal(userId, cart.UserId);
+        Assert.Equal(userIdentifier, cart.UserIdentifier);
     }
 
     [Fact]
     public void Cart_Constructor_IsNotDeleted()
     {
         //Arrange
-        var userId = Guid.NewGuid();
+        var userIdentifier = Guid.NewGuid().ToString();
 
         //Act
-        var cart = new CartEntity(userId);
+        var cart = new CartEntity(userIdentifier);
 
         //Assert
         Assert.False(cart.IsDeleted);
@@ -32,10 +32,10 @@ public class CartTests
     public void Cart_Constructor_StartsWithEmptyProducts()
     {
         //Arrange
-        var userId = Guid.NewGuid();
+        var userIdentifier = Guid.NewGuid().ToString();
 
         //Act
-        var cart = new CartEntity(userId);
+        var cart = new CartEntity(userIdentifier);
 
         //Assert
         Assert.Empty(cart.Products);
@@ -45,7 +45,7 @@ public class CartTests
     public void Cart_AddOrIncreaseProduct_AddsProductToList()
     {
         //Arrange
-        var cart = new CartEntity(Guid.NewGuid());
+        var cart = new CartEntity(Guid.NewGuid().ToString());
         var product = CartFactory.CreateProduct();
 
         //Act
@@ -59,7 +59,7 @@ public class CartTests
     public void Cart_AddOrIncreaseProduct_UpdatesTotalValue()
     {
         //Arrange
-        var cart = new CartEntity(Guid.NewGuid());
+        var cart = new CartEntity(Guid.NewGuid().ToString());
 
         //Act
         cart.AddOrIncreaseProduct(CartFactory.CreateProduct(price: 50m, quantity: 1));
@@ -73,7 +73,7 @@ public class CartTests
     {
         //Arrange
         var productId = Guid.NewGuid();
-        var cart = new CartEntity(Guid.NewGuid());
+        var cart = new CartEntity(Guid.NewGuid().ToString());
         cart.AddOrIncreaseProduct(CartFactory.CreateProduct(productId, quantity: 1));
 
         //Act
@@ -87,7 +87,7 @@ public class CartTests
     public void Cart_AddOrIncreaseProduct_MultipleProducts_SumsTotalValue()
     {
         //Arrange
-        var cart = new CartEntity(Guid.NewGuid());
+        var cart = new CartEntity(Guid.NewGuid().ToString());
 
         //Act
         cart.AddOrIncreaseProduct(CartFactory.CreateProduct(price: 50m));
@@ -102,7 +102,7 @@ public class CartTests
     {
         //Arrange
         var product = CartFactory.CreateProduct(quantity: 3);
-        var cart = CartFactory.CreateCartWithProduct(Guid.NewGuid(), product);
+        var cart = CartFactory.CreateCartWithProduct(Guid.NewGuid().ToString(), product);
 
         //Act
         cart.RemoveOrDecreaseProduct(product.Id);
@@ -116,7 +116,7 @@ public class CartTests
     {
         //Arrange
         var product = CartFactory.CreateProduct(quantity: 2);
-        var cart = CartFactory.CreateCartWithProduct(Guid.NewGuid(), product);
+        var cart = CartFactory.CreateCartWithProduct(Guid.NewGuid().ToString(), product);
 
         //Act
         cart.RemoveOrDecreaseProduct(product.Id);
@@ -130,7 +130,7 @@ public class CartTests
     {
         //Arrange
         var product = CartFactory.CreateProduct(price: 40m, quantity: 2);
-        var cart = CartFactory.CreateCartWithProduct(Guid.NewGuid(), product);
+        var cart = CartFactory.CreateCartWithProduct(Guid.NewGuid().ToString(), product);
 
         //Act
         cart.RemoveOrDecreaseProduct(product.Id);
@@ -144,7 +144,7 @@ public class CartTests
     {
         //Arrange
         var product = CartFactory.CreateProduct(quantity: 1);
-        var cart = CartFactory.CreateCartWithProduct(Guid.NewGuid(), product);
+        var cart = CartFactory.CreateCartWithProduct(Guid.NewGuid().ToString(), product);
 
         //Act
         cart.RemoveOrDecreaseProduct(product.Id);
@@ -158,7 +158,7 @@ public class CartTests
     {
         //Arrange
         var product = CartFactory.CreateProduct(price: 50m, quantity: 1);
-        var cart = CartFactory.CreateCartWithProduct(Guid.NewGuid(), product);
+        var cart = CartFactory.CreateCartWithProduct(Guid.NewGuid().ToString(), product);
 
         //Act
         cart.RemoveOrDecreaseProduct(product.Id);
@@ -171,7 +171,7 @@ public class CartTests
     public void Cart_Delete_SetsIsDeletedTrue()
     {
         //Arrange
-        var cart = new CartEntity(Guid.NewGuid());
+        var cart = new CartEntity(Guid.NewGuid().ToString());
 
         //Act
         cart.Delete();

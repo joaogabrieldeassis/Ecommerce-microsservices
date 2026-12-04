@@ -16,6 +16,7 @@ public static class ProgramExtension
         services.AddMediatR(cfg =>
         {
             cfg.RegisterServicesFromAssembly(typeof(Program).Assembly);
+            cfg.AddOpenBehavior(typeof(ValidatorBehavior<,>));
         });
 
         return services;

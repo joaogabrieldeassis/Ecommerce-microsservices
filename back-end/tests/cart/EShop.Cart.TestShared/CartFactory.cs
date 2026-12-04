@@ -12,14 +12,14 @@ public static class CartFactory
         return new Product(id, name, price, quantity);
     }
 
-    public static CartEntity CreateCart(Guid userId)
+    public static CartEntity CreateCart(string userIdentifier)
     {
-        return new CartEntity(userId);
+        return new CartEntity(userIdentifier);
     }
 
-    public static CartEntity CreateCartWithProduct(Guid userId, Product product)
+    public static CartEntity CreateCartWithProduct(string userIdentifier, Product product)
     {
-        var cart = CreateCart(userId);
+        var cart = CreateCart(userIdentifier);
         cart.AddOrIncreaseProduct(product);
         return cart;
     }

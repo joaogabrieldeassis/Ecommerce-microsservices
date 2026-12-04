@@ -1,17 +1,19 @@
 ﻿namespace EShop.Cart.Application.Commands.Handlers;
 
-public class AddProductInCartCommandHandler(INotifier notifier,
-                                            ICartRepository cartRepository,
-                                            IHttpContextAccessor httpContext)
-    : CartCommandHandlerBase(notifier, httpContext, cartRepository), IRequestHandler<AddProductInCartCommand>
+public class AddProductInCartCommandHandler(ICartRepository cartRepository)
+    : IRequestHandler<AddProductInCartCommand>
 {
     public async Task Handle(AddProductInCartCommand request, CancellationToken cancellationToken)
     {
-        var userId = GetUserId();
-        var cart = await GetCartAsync(cancellationToken)
-                   ?? new Domain.AggregatesModel.CartAggregate.Cart(userId);
+        var cart = await cartRepository.GetByUserIdentifierAsync(request.UserIdentifier, cancellationToken)
+                   ?? new Domain.AggregatesModel.CartAggregate.Cart(request.UserIdentifier);
 
-        cart.AddOrIncreaseProduct(new Product(request.Id, request.Name, request.Price, request.Quantity));
-        await CartRepository.SaveAsync(cart, cancellationToken);
+        var product = new Product(request.Id,
+                                  request.Name,
+                                  request.Price,
+                                  request.Quantity);
+        cart.AddOrIncreaseProduct(product);
+
+        await cartRepository.SaveAsync(cart, cancellationToken);
     }
 }

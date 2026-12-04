@@ -7,13 +7,13 @@ public class Cart : Entity, IAggregateRoot
 {
     public Cart() { }
 
-    public Cart(Guid userId)
+    public Cart(string userIdentifier)
     {
-        UserId = userId;
+        UserIdentifier = userIdentifier;
         IsDeleted = false;
     }
 
-    public Guid UserId { get; private set; }
+    public string UserIdentifier { get; private set; } = string.Empty;
     public bool IsDeleted { get; private set; }
     public List<Product> Products { get; private set; } = [];
     public decimal TotalValue { get; private set; }
@@ -31,7 +31,7 @@ public class Cart : Entity, IAggregateRoot
 
     public void RemoveOrDecreaseProduct(Guid productId)
     {
-        var product = FindProduct(productId);
+        var product = Products.First(p => p.Id == productId);
         if (product.Quantity > 1)
             product.DecreaseQuantity();
         else
@@ -43,11 +43,6 @@ public class Cart : Entity, IAggregateRoot
     public void Delete()
     {
         IsDeleted = true;
-    }
-
-    private Product FindProduct(Guid productId)
-    {
-        return Products.First(p => p.Id == productId);
     }
 
     private void UpdateTotalValue()
