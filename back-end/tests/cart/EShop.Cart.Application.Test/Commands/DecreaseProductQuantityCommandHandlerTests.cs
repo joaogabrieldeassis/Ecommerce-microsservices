@@ -110,4 +110,37 @@ public class DecreaseProductQuantityCommandHandlerTests
         var cart = await CartSeeder.LoadCartAsync(repository, _userIdentifier);
         Assert.Equal(35m, cart!.Products.Single().Price);
     }
+
+    [Fact]
+    public async Task DecreaseProductQuantityCommandHandler_Handle_MultipleProducts_UpdatesTotalValue()
+    {
+        //Arrange
+        var target = CartFactory.CreateProduct(price: 10m, quantity: 3);
+        var other = CartFactory.CreateProduct(price: 5m, quantity: 1);
+        var repository = await CartSeeder.WithProductsAsync(_userIdentifier, target, other);
+        var handler = CreateHandler(repository);
+
+        //Act
+        await HandleAsync(handler, target.Id);
+
+        //Assert
+        var cart = await CartSeeder.LoadCartAsync(repository, _userIdentifier);
+        Assert.Equal(25m, cart!.TotalValue);
+    }
+
+    [Fact]
+    public async Task DecreaseProductQuantityCommandHandler_Handle_UnknownProduct_Throws()
+    {
+        //Arrange
+        var product = CartFactory.CreateProduct(quantity: 3);
+        var repository = await CartSeeder.WithCartAsync(_userIdentifier, product);
+        var handler = CreateHandler(repository);
+
+        //Act
+        var act = () => HandleAsync(handler, Guid.NewGuid());
+
+        //Assert
+        await Assert.ThrowsAsync<InvalidOperationException>(act);
+        Assert.Equal(3, (await CartSeeder.LoadCartAsync(repository, _userIdentifier))!.Products.Single().Quantity);
+    }
 }

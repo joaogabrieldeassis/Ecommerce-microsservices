@@ -1,0 +1,22 @@
+---
+description: Pastas do agregado e contrato de repositório no domínio
+globs: **/*.cs
+alwaysApply: true
+---
+
+# Estrutura do domínio
+
+Cada agregado ocupa uma pasta em `AggregatesModel`. A pasta contém a
+raiz, as entidades filhas, os objetos de valor e a interface do
+repositório desse agregado.
+
+## Kernel
+
+`Entity` e `IAggregateRoot` vêm do kernel compartilhado. O microsserviço
+não cria outra base e não copia esses tipos para o próprio projeto.
+
+## Repositório
+
+A interface declara o que precisa ser persistido. A classe concreta fica
+na infraestrutura. O projeto de domínio não referencia EF, Redis nem o
+projeto de infraestrutura.

@@ -8,6 +8,8 @@ alwaysApply: true
 
 Não deve existir código duplicado em hipótese alguma.
 
-- Extraia lógica repetida em métodos, classes base ou utilitários
-  compartilhados.
+- Extraia lógica repetida em métodos privados da mesma classe.
+- Regra de negócio repetida permanece na entidade ou na raiz de agregação.
+- Não mova regra de negócio para serviço de domínio, helper de aplicação
+  ou utilitário compartilhado.
 - Antes de copiar/colar, reaproveite o que já existe.

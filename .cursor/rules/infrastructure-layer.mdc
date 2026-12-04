@@ -1,0 +1,32 @@
+---
+description: Infraestrutura persiste o domínio sem contaminar as entidades
+globs: **/*.cs
+alwaysApply: true
+---
+
+# Camada de infraestrutura
+
+A Infraestrutura grava, no banco ou em outro repositório, o estado que as
+entidades já mantêm em memória.
+
+## O que fica aqui
+
+- Repositório concreto, mapeamento, `DbContext`, cliente Redis e serialização.
+- A implementação da interface de persistência declarada no Domínio.
+- O mapeamento de coluna para campo privado ou propriedade só com `get`,
+  como `HasField`. A entidade não conhece esse mapeamento.
+- A referência de projeto aponta para o Domínio.
+
+## O que não fica aqui
+
+- Regra de negócio ou decisão que pertence à entidade.
+- Tipo de framework na entidade só para conseguir persistir.
+- Cópia de um modelo relacional para um banco de documentos sem adaptar o agregado.
+
+```csharp
+// ❌ BAD
+public class Cart : RedisEntity
+
+// ✅ GOOD
+public class RedisCartRepository(IDatabase database) : ICartRepository
+```

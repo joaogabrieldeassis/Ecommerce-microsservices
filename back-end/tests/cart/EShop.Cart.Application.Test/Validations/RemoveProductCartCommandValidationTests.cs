@@ -100,4 +100,30 @@ public class RemoveProductCartCommandValidationTests
         //Assert
         Assert.False(result.IsValid);
     }
+
+    [Fact]
+    public async Task RemoveProductCartCommandValidation_Validate_EmptyId_HasExpectedMessage()
+    {
+        //Arrange
+        var validator = CreateValidator(new InMemoryCartRepository());
+
+        //Act
+        var result = await validator.ValidateAsync(new RemoveProductCartCommand(_userIdentifier, Guid.Empty));
+
+        //Assert
+        Assert.Contains(result.Errors, error => error.ErrorMessage == "Id do produto é obrigatório.");
+    }
+
+    [Fact]
+    public async Task RemoveProductCartCommandValidation_Validate_EmptyUserIdentifier_HasExpectedMessage()
+    {
+        //Arrange
+        var validator = CreateValidator(new InMemoryCartRepository());
+
+        //Act
+        var result = await validator.ValidateAsync(new RemoveProductCartCommand(string.Empty, Guid.NewGuid()));
+
+        //Assert
+        Assert.Contains(result.Errors, error => error.ErrorMessage == "Identificador do usuário é obrigatório.");
+    }
 }

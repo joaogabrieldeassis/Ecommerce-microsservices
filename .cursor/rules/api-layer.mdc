@@ -1,0 +1,31 @@
+---
+description: Api recebe a chamada HTTP e delega o caso de uso
+globs: **/*.cs
+alwaysApply: true
+---
+
+# Camada de Api
+
+A Api é a borda do microsserviço. Ela recebe a requisição, dispara o caso
+de uso e devolve a resposta.
+
+## O que fica aqui
+
+- Controller, rota, contrato HTTP e registro das dependências.
+- O envio do comando ou da consulta para a Application.
+
+## O que não fica aqui
+
+- Regra de negócio ou alteração do estado de domínio.
+- Acesso direto a banco, Redis ou `DbContext`.
+- Cálculo ou invariante que pertence à entidade ou ao agregado.
+
+```csharp
+// ❌ BAD
+cart.IncreaseQuantity(command.Amount);
+await database.StringSetAsync(key, json);
+
+// ✅ GOOD
+await mediator.Send(command, cancellationToken);
+return CustomResponse(await cartQuerie.GetCartUserAsync(command.UserIdentifier, cancellationToken));
+```
