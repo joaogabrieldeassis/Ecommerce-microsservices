@@ -7,7 +7,7 @@ public class RemoveProductCartCommandHandler(ICartRepository cartRepository)
     {
         var cart = await cartRepository.GetByUserIdentifierAsync(request.UserIdentifier, cancellationToken);
 
-        cart!.RemoveOrDecreaseProduct(request.Id);
+        cart!.RemoveProduct(request.Id);
         await cartRepository.SaveAsync(cart, cancellationToken);
     }
 }

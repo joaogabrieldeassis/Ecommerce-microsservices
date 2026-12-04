@@ -9,7 +9,7 @@ public class ProductTests
         var id = Guid.NewGuid();
 
         //Act
-        var product = new Product(id, "Camisa", 100m, 2);
+        var product = new Product(id, "Camisa", 100m);
 
         //Assert
         Assert.Equal(id, product.Id);
@@ -22,7 +22,7 @@ public class ProductTests
         var id = Guid.NewGuid();
 
         //Act
-        var product = new Product(id, "Camisa", 100m, 2);
+        var product = new Product(id, "Camisa", 100m);
 
         //Assert
         Assert.Equal("Camisa", product.Name);
@@ -35,7 +35,7 @@ public class ProductTests
         var id = Guid.NewGuid();
 
         //Act
-        var product = new Product(id, "Camisa", 100m, 2);
+        var product = new Product(id, "Camisa", 100m);
 
         //Assert
         Assert.Equal(100m, product.Price);
@@ -48,10 +48,10 @@ public class ProductTests
         var id = Guid.NewGuid();
 
         //Act
-        var product = new Product(id, "Camisa", 100m, 2);
+        var product = new Product(id, "Camisa", 100m);
 
         //Assert
-        Assert.Equal(2, product.Quantity);
+        Assert.Equal(1, product.Quantity);
     }
 
     [Fact]
@@ -61,17 +61,17 @@ public class ProductTests
         var id = Guid.NewGuid();
 
         //Act
-        var product = new Product(id, "Camisa", 100m, 2);
+        var product = new Product(id, "Camisa", 100m);
 
         //Assert
-        Assert.Equal(200m, product.TotalValue);
+        Assert.Equal(100m, product.TotalValue);
     }
 
     [Fact]
     public void Product_IncreaseQuantity_IncrementsQuantity()
     {
         //Arrange
-        var product = new Product(Guid.NewGuid(), "Camisa", 100m, 1);
+        var product = new Product(Guid.NewGuid(), "Camisa", 100m);
 
         //Act
         product.IncreaseQuantity(3);
@@ -84,7 +84,7 @@ public class ProductTests
     public void Product_IncreaseQuantity_RecalculatesTotalValue()
     {
         //Arrange
-        var product = new Product(Guid.NewGuid(), "Camisa", 100m, 1);
+        var product = new Product(Guid.NewGuid(), "Camisa", 100m);
 
         //Act
         product.IncreaseQuantity();
@@ -97,7 +97,8 @@ public class ProductTests
     public void Product_DecreaseQuantity_DecrementsQuantity()
     {
         //Arrange
-        var product = new Product(Guid.NewGuid(), "Camisa", 100m, 2);
+        var product = new Product(Guid.NewGuid(), "Camisa", 100m);
+        product.IncreaseQuantity();
 
         //Act
         product.DecreaseQuantity();
@@ -110,7 +111,8 @@ public class ProductTests
     public void Product_DecreaseQuantity_RecalculatesTotalValue()
     {
         //Arrange
-        var product = new Product(Guid.NewGuid(), "Camisa", 100m, 2);
+        var product = new Product(Guid.NewGuid(), "Camisa", 100m);
+        product.IncreaseQuantity();
 
         //Act
         product.DecreaseQuantity();

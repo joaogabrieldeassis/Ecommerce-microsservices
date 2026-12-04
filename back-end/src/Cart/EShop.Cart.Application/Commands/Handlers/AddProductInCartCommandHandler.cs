@@ -10,9 +10,8 @@ public class AddProductInCartCommandHandler(ICartRepository cartRepository)
 
         var product = new Product(request.Id,
                                   request.Name,
-                                  request.Price,
-                                  request.Quantity);
-        cart.AddOrIncreaseProduct(product);
+                                  request.Price);
+        cart.AddProduct(product);
 
         await cartRepository.SaveAsync(cart, cancellationToken);
     }

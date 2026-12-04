@@ -1,4 +1,5 @@
-﻿global using MediatR;
+﻿global using System.Linq.Expressions;
+global using MediatR;
 global using EShop.Shared.Interfaces;
 global using EShop.Cart.Domain.AggregatesModel.CartAggregate;
 global using EShop.Cart.Domain.Interfaces;

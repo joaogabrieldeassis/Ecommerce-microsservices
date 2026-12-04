@@ -4,14 +4,16 @@ namespace EShop.Cart.Domain.AggregatesModel.CartAggregate;
 
 public class Product : Entity
 {
+    const int FirstProduct = 1;
+
     public Product() { }
 
-    public Product(Guid id, string name, decimal price, int quantity)
+    public Product(Guid id, string name, decimal price)
         : base(id)
-    {
+    {        
         Name = name;
         Price = price;
-        Quantity = quantity;
+        Quantity = FirstProduct;
         UpdateTotalValue();
     }
 
