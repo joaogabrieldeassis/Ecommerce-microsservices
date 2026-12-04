@@ -4,21 +4,29 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace EShop.Shared.Extensions;
 
 public static class ProgramExtensions
 {
-    public static IServiceCollection AddSwaggerShared(this IServiceCollection services, string apiName)
+    public static IServiceCollection AddSwaggerShared(this IServiceCollection services,
+                                                      string apiName,
+                                                      bool includeAuthorization = true)
     {
-        services.AddSwaggerGen(c =>
-        {
-            c.SwaggerDoc("v1", new OpenApiInfo { Title = $"{apiName} API", Version = "v1" });
-            c.AddSecurityDefinition("Bearer", CreateBearerSecurityScheme());
-            c.AddSecurityRequirement(CreateBearerSecurityRequirement());
-        });
+        services.AddSwaggerGen(options => ConfigureSwagger(options, apiName, includeAuthorization));
 
         return services;
+    }
+
+    private static void ConfigureSwagger(SwaggerGenOptions options, string apiName, bool includeAuthorization)
+    {
+        options.SwaggerDoc("v1", new OpenApiInfo { Title = $"{apiName} API", Version = "v1" });
+        if (!includeAuthorization)
+            return;
+
+        options.AddSecurityDefinition("Bearer", CreateBearerSecurityScheme());
+        options.AddSecurityRequirement(CreateBearerSecurityRequirement());
     }
 
     private static OpenApiSecurityScheme CreateBearerSecurityScheme() =>

@@ -10,7 +10,7 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
     });
 
-builder.Services.AddSwaggerShared(apiName: "Cart");
+builder.Services.AddSwaggerShared(apiName: "Cart", includeAuthorization: false);
 
 var app = builder.Build();
 
@@ -18,9 +18,6 @@ app.SwaggerShared();
 app.UseHttpsRedirection();
 
 app.CorsShared();
-
-app.UseAuthentication();
-app.UseAuthorization();
 
 app.MapControllers();
 app.Run();

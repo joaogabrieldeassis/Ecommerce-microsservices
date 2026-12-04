@@ -4,7 +4,6 @@ public static class ProgramExtension
 {
     public static IServiceCollection AddModules(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddAuthenticationShared(configuration["Authentication:Key"]!);
         services.AddMediator();
         services.ResolveDepenciInjection(configuration);
 

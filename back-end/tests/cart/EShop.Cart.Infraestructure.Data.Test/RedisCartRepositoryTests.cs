@@ -80,6 +80,24 @@ public class RedisCartRepositoryTests
     }
 
     [Fact]
+    public async Task RedisCartRepository_SaveAsync_ExpiresInOneHour()
+    {
+        //Arrange
+        var cart = CartFactory.CreateCart(Guid.NewGuid().ToString());
+        TimeSpan? expiry = null;
+        _database.Setup(d => d.StringSetAsync(It.IsAny<RedisKey>(), It.IsAny<RedisValue>(), It.IsAny<TimeSpan?>(), It.IsAny<bool>(), It.IsAny<When>(), It.IsAny<CommandFlags>()))
+                 .Callback<RedisKey, RedisValue, TimeSpan?, bool, When, CommandFlags>((_, _, value, _, _, _) => expiry = value)
+                 .ReturnsAsync(true);
+        var repository = CreateRepository();
+
+        //Act
+        await repository.SaveAsync(cart);
+
+        //Assert
+        Assert.Equal(TimeSpan.FromHours(1), expiry);
+    }
+
+    [Fact]
     public async Task RedisCartRepository_SaveAsync_UsesCartKey()
     {
         //Arrange

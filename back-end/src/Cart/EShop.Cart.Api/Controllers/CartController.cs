@@ -13,7 +13,7 @@ public class CartController(INotifier notifier,
     {
         if (!ModelState.IsValid) return CustomResponse(ModelState);
 
-        return Ok(await _cartQuerie.GetCartUserAsync(userIdentifier, cancellationToken));
+        return CustomResponse(await _cartQuerie.GetCartUserAsync(userIdentifier, cancellationToken));
     }
 
     [HttpPost("add-item-cart")]
