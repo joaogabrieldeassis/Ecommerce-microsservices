@@ -23,8 +23,12 @@ public static class ResolveDepenciInjectionExtensions
     {
         services.AddScoped<IRequestHandler<AddProductInCartCommand>, AddProductInCartCommandHandler>();
         services.AddScoped<IRequestHandler<RemoveProductCartCommand>, RemoveProductCartCommandHandler>();
+        services.AddScoped<IRequestHandler<IncreaseProductQuantityCommand>, IncreaseProductQuantityCommandHandler>();
+        services.AddScoped<IRequestHandler<DecreaseProductQuantityCommand>, DecreaseProductQuantityCommandHandler>();
         services.AddScoped<IValidator<AddProductInCartCommand>, AddProductInCartCommandValidation>();
         services.AddScoped<IValidator<RemoveProductCartCommand>, RemoveProductCartCommandValidation>();
+        services.AddScoped<IValidator<IncreaseProductQuantityCommand>, IncreaseProductQuantityCommandValidation>();
+        services.AddScoped<IValidator<DecreaseProductQuantityCommand>, DecreaseProductQuantityCommandValidation>();
 
         return services;
     }

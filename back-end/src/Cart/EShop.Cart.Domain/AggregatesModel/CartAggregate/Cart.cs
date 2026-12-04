@@ -18,25 +18,27 @@ public class Cart : Entity, IAggregateRoot
     public List<Product> Products { get; private set; } = [];
     public decimal TotalValue { get; private set; }
 
-    public void AddOrIncreaseProduct(Product product)
+    public void AddProduct(Product product)
     {
-        var existing = Products.FirstOrDefault(p => p.Id == product.Id);
-        if (existing is null)
-            Products.Add(product);
-        else
-            existing.IncreaseQuantity(product.Quantity);
-
+        Products.Add(product);
         UpdateTotalValue();
     }
 
-    public void RemoveOrDecreaseProduct(Guid productId)
+    public void RemoveProduct(Guid productId)
     {
-        var product = Products.First(p => p.Id == productId);
-        if (product.Quantity > 1)
-            product.DecreaseQuantity();
-        else
-            Products.Remove(product);
+        Products.Remove(Products.First(product => product.Id == productId));
+        UpdateTotalValue();
+    }
 
+    public void IncreaseProductQuantity(Guid productId)
+    {
+        Products.First(product => product.Id == productId).IncreaseQuantity();
+        UpdateTotalValue();
+    }
+
+    public void DecreaseProductQuantity(Guid productId)
+    {
+        Products.First(product => product.Id == productId).DecreaseQuantity();
         UpdateTotalValue();
     }
 
@@ -47,6 +49,6 @@ public class Cart : Entity, IAggregateRoot
 
     private void UpdateTotalValue()
     {
-        TotalValue = Products.Sum(p => p.TotalValue);
+        TotalValue = Products.Sum(product => product.TotalValue);
     }
 }

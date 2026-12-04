@@ -9,16 +9,9 @@ public class RemoveProductCartCommandHandlerTests
         return new RemoveProductCartCommandHandler(repository);
     }
 
-    private async Task<(InMemoryCartRepository Repository, Product Target, Product Other)> SeedTwoProductsAsync()
+    private Task HandleAsync(RemoveProductCartCommandHandler handler, Guid productId)
     {
-        var target = CartFactory.CreateProduct(quantity: 1);
-        var other = CartFactory.CreateProduct();
-        var cart = CartFactory.CreateCart(_userIdentifier);
-        cart.AddOrIncreaseProduct(target);
-        cart.AddOrIncreaseProduct(other);
-        var repository = new InMemoryCartRepository();
-        await repository.SaveAsync(cart);
-        return (repository, target, other);
+        return handler.Handle(new RemoveProductCartCommand(_userIdentifier, productId), CancellationToken.None);
     }
 
     [Fact]
@@ -30,7 +23,7 @@ public class RemoveProductCartCommandHandlerTests
         var handler = CreateHandler(repository);
 
         //Act
-        await handler.Handle(new RemoveProductCartCommand(_userIdentifier, product.Id), CancellationToken.None);
+        await HandleAsync(handler, product.Id);
 
         //Assert
         var cart = await CartSeeder.LoadCartAsync(repository, _userIdentifier);
@@ -38,7 +31,7 @@ public class RemoveProductCartCommandHandlerTests
     }
 
     [Fact]
-    public async Task RemoveProductCartCommandHandler_Handle_QuantityGreaterThanOne_DecrementsQuantity()
+    public async Task RemoveProductCartCommandHandler_Handle_QuantityGreaterThanOne_RemovesProduct()
     {
         //Arrange
         var product = CartFactory.CreateProduct(quantity: 3);
@@ -46,27 +39,11 @@ public class RemoveProductCartCommandHandlerTests
         var handler = CreateHandler(repository);
 
         //Act
-        await handler.Handle(new RemoveProductCartCommand(_userIdentifier, product.Id), CancellationToken.None);
+        await HandleAsync(handler, product.Id);
 
         //Assert
         var cart = await CartSeeder.LoadCartAsync(repository, _userIdentifier);
-        Assert.Equal(2, cart!.Products.Single().Quantity);
-    }
-
-    [Fact]
-    public async Task RemoveProductCartCommandHandler_Handle_QuantityGreaterThanOne_KeepsProduct()
-    {
-        //Arrange
-        var product = CartFactory.CreateProduct(quantity: 2);
-        var repository = await CartSeeder.WithCartAsync(_userIdentifier, product);
-        var handler = CreateHandler(repository);
-
-        //Act
-        await handler.Handle(new RemoveProductCartCommand(_userIdentifier, product.Id), CancellationToken.None);
-
-        //Assert
-        var cart = await CartSeeder.LoadCartAsync(repository, _userIdentifier);
-        Assert.Single(cart!.Products);
+        Assert.Empty(cart!.Products);
     }
 
     [Fact]
@@ -78,7 +55,7 @@ public class RemoveProductCartCommandHandlerTests
         var handler = CreateHandler(repository);
 
         //Act
-        await handler.Handle(new RemoveProductCartCommand(_userIdentifier, product.Id), CancellationToken.None);
+        await HandleAsync(handler, product.Id);
 
         //Assert
         var cart = await CartSeeder.LoadCartAsync(repository, _userIdentifier);
@@ -94,25 +71,44 @@ public class RemoveProductCartCommandHandlerTests
         var handler = CreateHandler(repository);
 
         //Act
-        await handler.Handle(new RemoveProductCartCommand(_userIdentifier, product.Id), CancellationToken.None);
+        await HandleAsync(handler, product.Id);
 
         //Assert
         var cart = await CartSeeder.LoadCartAsync(repository, _userIdentifier);
-        Assert.Equal(100m, cart!.TotalValue);
+        Assert.Equal(0m, cart!.TotalValue);
     }
 
     [Fact]
     public async Task RemoveProductCartCommandHandler_Handle_MultipleProducts_RemovesOnlyTarget()
     {
         //Arrange
-        var (repository, target, other) = await SeedTwoProductsAsync();
+        var target = CartFactory.CreateProduct(quantity: 3);
+        var other = CartFactory.CreateProduct();
+        var repository = await CartSeeder.WithProductsAsync(_userIdentifier, target, other);
         var handler = CreateHandler(repository);
 
         //Act
-        await handler.Handle(new RemoveProductCartCommand(_userIdentifier, target.Id), CancellationToken.None);
+        await HandleAsync(handler, target.Id);
 
         //Assert
         var cart = await CartSeeder.LoadCartAsync(repository, _userIdentifier);
         Assert.Equal(other.Id, cart!.Products.Single().Id);
+    }
+
+    [Fact]
+    public async Task RemoveProductCartCommandHandler_Handle_MultipleProducts_UpdatesTotalValue()
+    {
+        //Arrange
+        var target = CartFactory.CreateProduct(price: 20m, quantity: 3);
+        var other = CartFactory.CreateProduct(price: 15m, quantity: 2);
+        var repository = await CartSeeder.WithProductsAsync(_userIdentifier, target, other);
+        var handler = CreateHandler(repository);
+
+        //Act
+        await HandleAsync(handler, target.Id);
+
+        //Assert
+        var cart = await CartSeeder.LoadCartAsync(repository, _userIdentifier);
+        Assert.Equal(30m, cart!.TotalValue);
     }
 }

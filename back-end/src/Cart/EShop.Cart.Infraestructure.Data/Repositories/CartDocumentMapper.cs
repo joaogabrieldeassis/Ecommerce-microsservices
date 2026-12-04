@@ -20,7 +20,7 @@ internal static class CartDocumentMapper
     {
         var cart = new CartEntity(document.UserIdentifier);
         foreach (var product in document.Products)
-            cart.AddOrIncreaseProduct(ToProduct(product));
+            cart.AddProduct(ToProduct(product));
 
         if (document.IsDeleted)
             cart.Delete();
@@ -42,6 +42,14 @@ internal static class CartDocumentMapper
 
     private static Product ToProduct(ProductDocument document)
     {
-        return new Product(document.Id, document.Name, document.Price, document.Quantity);
+        var product = new Product(document.Id, document.Name, document.Price);
+        ApplyStoredQuantity(product, document.Quantity);
+        return product;
+    }
+
+    private static void ApplyStoredQuantity(Product product, int quantity)
+    {
+        for (var current = 1; current < quantity; current++)
+            product.IncreaseQuantity();
     }
 }

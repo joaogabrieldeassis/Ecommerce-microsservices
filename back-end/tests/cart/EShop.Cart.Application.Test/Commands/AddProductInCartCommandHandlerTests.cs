@@ -9,9 +9,9 @@ public class AddProductInCartCommandHandlerTests
         return new AddProductInCartCommandHandler(repository);
     }
 
-    private AddProductInCartCommand CreateCommand(Guid id, int quantity = 1, decimal price = 100m)
+    private AddProductInCartCommand CreateCommand(Guid id, decimal price = 100m)
     {
-        return new AddProductInCartCommand(_userIdentifier, id, "Camisa", price, quantity);
+        return new AddProductInCartCommand(_userIdentifier, id, "Camisa", price);
     }
 
     [Fact]
@@ -62,35 +62,34 @@ public class AddProductInCartCommandHandlerTests
     }
 
     [Fact]
-    public async Task AddProductInCartCommandHandler_Handle_ExistingProduct_IncrementsQuantity()
+    public async Task AddProductInCartCommandHandler_Handle_ValidProduct_SetsQuantityToOne()
     {
         //Arrange
-        var product = CartFactory.CreateProduct(quantity: 1);
-        var repository = await CartSeeder.WithCartAsync(_userIdentifier, product);
+        var repository = await CartSeeder.WithEmptyCartAsync(_userIdentifier);
         var handler = CreateHandler(repository);
 
         //Act
-        await handler.Handle(CreateCommand(product.Id, quantity: 2), CancellationToken.None);
+        await handler.Handle(CreateCommand(Guid.NewGuid()), CancellationToken.None);
 
         //Assert
         var cart = await CartSeeder.LoadCartAsync(repository, _userIdentifier);
-        Assert.Equal(3, cart!.Products.Single().Quantity);
+        Assert.Equal(1, cart!.Products.Single().Quantity);
     }
 
     [Fact]
-    public async Task AddProductInCartCommandHandler_Handle_ExistingProduct_DoesNotDuplicate()
+    public async Task AddProductInCartCommandHandler_Handle_SecondProduct_KeepsFirstQuantity()
     {
         //Arrange
-        var product = CartFactory.CreateProduct();
-        var repository = await CartSeeder.WithCartAsync(_userIdentifier, product);
+        var first = CartFactory.CreateProduct(quantity: 2);
+        var repository = await CartSeeder.WithCartAsync(_userIdentifier, first);
         var handler = CreateHandler(repository);
 
         //Act
-        await handler.Handle(CreateCommand(product.Id), CancellationToken.None);
+        await handler.Handle(CreateCommand(Guid.NewGuid()), CancellationToken.None);
 
         //Assert
         var cart = await CartSeeder.LoadCartAsync(repository, _userIdentifier);
-        Assert.Single(cart!.Products);
+        Assert.Equal(2, cart!.Products.Single(product => product.Id == first.Id).Quantity);
     }
 
     [Fact]
@@ -101,11 +100,11 @@ public class AddProductInCartCommandHandlerTests
         var handler = CreateHandler(repository);
 
         //Act
-        await handler.Handle(CreateCommand(Guid.NewGuid(), quantity: 2, price: 50m), CancellationToken.None);
+        await handler.Handle(CreateCommand(Guid.NewGuid(), price: 50m), CancellationToken.None);
 
         //Assert
         var cart = await CartSeeder.LoadCartAsync(repository, _userIdentifier);
-        Assert.Equal(100m, cart!.TotalValue);
+        Assert.Equal(50m, cart!.TotalValue);
     }
 
     [Fact]

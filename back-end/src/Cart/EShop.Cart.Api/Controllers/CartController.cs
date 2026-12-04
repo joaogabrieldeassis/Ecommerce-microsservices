@@ -33,4 +33,24 @@ public class CartController(INotifier notifier,
         await _mediator.Send(command, cancellationToken);
         return CustomResponse(await _cartQuerie.GetCartUserAsync(command.UserIdentifier, cancellationToken));
     }
+
+    [HttpPut("increase-item-quantity")]
+    public async Task<ActionResult> IncreaseItemQuantityAsync(IncreaseProductQuantityCommand command,
+                                                              CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid) return CustomResponse(ModelState);
+
+        await _mediator.Send(command, cancellationToken);
+        return CustomResponse(await _cartQuerie.GetCartUserAsync(command.UserIdentifier, cancellationToken));
+    }
+
+    [HttpPut("decrease-item-quantity")]
+    public async Task<ActionResult> DecreaseItemQuantityAsync(DecreaseProductQuantityCommand command,
+                                                              CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid) return CustomResponse(ModelState);
+
+        await _mediator.Send(command, cancellationToken);
+        return CustomResponse(await _cartQuerie.GetCartUserAsync(command.UserIdentifier, cancellationToken));
+    }
 }

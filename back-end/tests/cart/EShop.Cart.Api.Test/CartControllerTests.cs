@@ -14,12 +14,22 @@ public class CartControllerTests
 
     private AddProductInCartCommand CreateAddCommand()
     {
-        return new AddProductInCartCommand(_userIdentifier, Guid.NewGuid(), "Camisa", 100m, 1);
+        return new AddProductInCartCommand(_userIdentifier, Guid.NewGuid(), "Camisa", 100m);
     }
 
     private RemoveProductCartCommand CreateRemoveCommand()
     {
         return new RemoveProductCartCommand(_userIdentifier, Guid.NewGuid());
+    }
+
+    private IncreaseProductQuantityCommand CreateIncreaseCommand()
+    {
+        return new IncreaseProductQuantityCommand(_userIdentifier, Guid.NewGuid());
+    }
+
+    private DecreaseProductQuantityCommand CreateDecreaseCommand()
+    {
+        return new DecreaseProductQuantityCommand(_userIdentifier, Guid.NewGuid());
     }
 
     [Fact]
@@ -152,5 +162,99 @@ public class CartControllerTests
 
         //Assert
         _querie.Verify(q => q.GetCartUserAsync(_userIdentifier, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task CartController_IncreaseItemQuantityAsync_SendsCommand()
+    {
+        //Arrange
+        SetupCartQuery();
+        var controller = CreateController();
+
+        //Act
+        await controller.IncreaseItemQuantityAsync(CreateIncreaseCommand(), CancellationToken.None);
+
+        //Assert
+        _mediator.Verify(m => m.Send(It.IsAny<IncreaseProductQuantityCommand>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task CartController_IncreaseItemQuantityAsync_ReturnsOk()
+    {
+        //Arrange
+        SetupCartQuery();
+        var controller = CreateController();
+
+        //Act
+        var result = await controller.IncreaseItemQuantityAsync(CreateIncreaseCommand(), CancellationToken.None);
+
+        //Assert
+        Assert.IsType<OkObjectResult>(result);
+    }
+
+    [Fact]
+    public async Task CartController_IncreaseItemQuantityAsync_CallsQuerieAfterSend()
+    {
+        //Arrange
+        SetupCartQuery();
+        var controller = CreateController();
+
+        //Act
+        await controller.IncreaseItemQuantityAsync(CreateIncreaseCommand(), CancellationToken.None);
+
+        //Assert
+        _querie.Verify(q => q.GetCartUserAsync(_userIdentifier, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task CartController_DecreaseItemQuantityAsync_SendsCommand()
+    {
+        //Arrange
+        SetupCartQuery();
+        var controller = CreateController();
+
+        //Act
+        await controller.DecreaseItemQuantityAsync(CreateDecreaseCommand(), CancellationToken.None);
+
+        //Assert
+        _mediator.Verify(m => m.Send(It.IsAny<DecreaseProductQuantityCommand>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task CartController_DecreaseItemQuantityAsync_ReturnsOk()
+    {
+        //Arrange
+        SetupCartQuery();
+        var controller = CreateController();
+
+        //Act
+        var result = await controller.DecreaseItemQuantityAsync(CreateDecreaseCommand(), CancellationToken.None);
+
+        //Assert
+        Assert.IsType<OkObjectResult>(result);
+    }
+
+    [Fact]
+    public async Task CartController_DecreaseItemQuantityAsync_CallsQuerieAfterSend()
+    {
+        //Arrange
+        SetupCartQuery();
+        var controller = CreateController();
+
+        //Act
+        await controller.DecreaseItemQuantityAsync(CreateDecreaseCommand(), CancellationToken.None);
+
+        //Assert
+        _querie.Verify(q => q.GetCartUserAsync(_userIdentifier, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    private void SetupCartQuery()
+    {
+        _querie.Setup(q => q.GetCartUserAsync(_userIdentifier, It.IsAny<CancellationToken>()))
+               .ReturnsAsync(new CartEntity(_userIdentifier));
+        _mediator.Setup(m => m.Send(It.IsAny<IncreaseProductQuantityCommand>(), It.IsAny<CancellationToken>()))
+                 .Returns(Task.CompletedTask);
+        _mediator.Setup(m => m.Send(It.IsAny<DecreaseProductQuantityCommand>(), It.IsAny<CancellationToken>()))
+                 .Returns(Task.CompletedTask);
     }
 }
