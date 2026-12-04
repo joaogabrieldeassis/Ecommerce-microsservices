@@ -1,0 +1,53 @@
+---
+description: Entidades e agregados DDD com estado privado e comportamento interno
+globs: **/*.cs
+alwaysApply: true
+---
+
+# Entidades e agregados
+
+Entidades e raízes de agregação seguem DDD. O estado do negócio fica na
+camada de domínio e só muda pela própria classe.
+
+## Set privado
+
+Toda propriedade de entidade ou raiz de agregação tem `set` privado.
+Nenhuma outra classe atribui essas propriedades.
+
+## Alteração de estado
+
+O estado muda somente no construtor ou em um método da própria classe.
+
+```csharp
+// ❌ BAD
+public int Quantity { get; set; }
+
+product.Quantity += amount;
+product.TotalValue = product.Quantity * product.Price;
+
+// ✅ GOOD
+public int Quantity { get; private set; }
+
+public void IncreaseQuantity(int amount = 1)
+{
+    Quantity += amount;
+    UpdateTotalValue();
+}
+```
+
+## Lógica de domínio
+
+Regra de negócio fica na entidade ou na raiz de agregação.
+Não crie serviço de domínio, helper ou serviço de aplicação para guardar
+essa lógica.
+
+```csharp
+// ❌ BAD
+public class CartDomainService
+{
+    public void IncreaseQuantity(Product product, int amount = 1)
+    {
+        product.Quantity += amount;
+    }
+}
+```

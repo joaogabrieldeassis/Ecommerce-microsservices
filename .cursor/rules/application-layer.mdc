@@ -1,0 +1,32 @@
+---
+description: Application fina, só coordena o caso de uso e delega ao domínio
+globs: **/*.cs
+alwaysApply: true
+---
+
+# Camada de aplicação
+
+A Application define o caso de uso e dirige os objetos de domínio.
+Ela fica fina: coordena a tarefa e não guarda a situação do negócio.
+
+## O que fica aqui
+
+- Comando, consulta e handler do caso de uso.
+- Validação do contrato de entrada.
+- A sequência: obter o agregado, chamar o método de domínio e pedir a persistência
+  pela interface do Domínio.
+
+## O que não fica aqui
+
+- Regra de negócio, invariante ou cálculo que descreve o negócio.
+- Estado do modelo de domínio. Esse estado mora na entidade.
+- Entity Framework, Redis, `DbContext` ou outro detalhe de armazenamento.
+
+```csharp
+// ❌ BAD
+cart.TotalValue = cart.Products.Sum(product => product.Price * product.Quantity);
+
+// ✅ GOOD
+cart.AddProduct(product);
+await cartRepository.SaveAsync(cart, cancellationToken);
+```

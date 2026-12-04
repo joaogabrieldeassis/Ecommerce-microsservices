@@ -154,4 +154,82 @@ public class AddProductInCartCommandValidationTests
         //Assert
         Assert.Contains(result.Errors, error => error.ErrorMessage == "Esse produto já existe no carrinho.");
     }
+
+    [Fact]
+    public async Task AddProductInCartCommandValidation_Validate_NegativePrice_IsInvalid()
+    {
+        //Arrange
+        var command = CreateCommand(price: -1m);
+
+        //Act
+        var result = await _validator.ValidateAsync(command);
+
+        //Assert
+        Assert.False(result.IsValid);
+    }
+
+    [Fact]
+    public async Task AddProductInCartCommandValidation_Validate_NegativePrice_HasExpectedMessage()
+    {
+        //Arrange
+        var command = CreateCommand(price: -1m);
+
+        //Act
+        var result = await _validator.ValidateAsync(command);
+
+        //Assert
+        Assert.Contains(result.Errors, error => error.ErrorMessage == "Preço deve ser maior que zero.");
+    }
+
+    [Fact]
+    public async Task AddProductInCartCommandValidation_Validate_ZeroPrice_HasExpectedMessage()
+    {
+        //Arrange
+        var command = CreateCommand(price: 0m);
+
+        //Act
+        var result = await _validator.ValidateAsync(command);
+
+        //Assert
+        Assert.Contains(result.Errors, error => error.ErrorMessage == "Preço deve ser maior que zero.");
+    }
+
+    [Fact]
+    public async Task AddProductInCartCommandValidation_Validate_EmptyName_HasExpectedMessage()
+    {
+        //Arrange
+        var command = CreateCommand(name: string.Empty);
+
+        //Act
+        var result = await _validator.ValidateAsync(command);
+
+        //Assert
+        Assert.Contains(result.Errors, error => error.ErrorMessage == "Nome do produto é obrigatório.");
+    }
+
+    [Fact]
+    public async Task AddProductInCartCommandValidation_Validate_EmptyUserIdentifier_HasExpectedMessage()
+    {
+        //Arrange
+        var command = CreateCommand(userIdentifier: string.Empty);
+
+        //Act
+        var result = await _validator.ValidateAsync(command);
+
+        //Assert
+        Assert.Contains(result.Errors, error => error.ErrorMessage == "Identificador do usuário é obrigatório.");
+    }
+
+    [Fact]
+    public async Task AddProductInCartCommandValidation_Validate_WhitespaceName_IsInvalid()
+    {
+        //Arrange
+        var command = CreateCommand(name: " ");
+
+        //Act
+        var result = await _validator.ValidateAsync(command);
+
+        //Assert
+        Assert.False(result.IsValid);
+    }
 }

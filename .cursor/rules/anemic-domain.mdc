@@ -1,0 +1,22 @@
+---
+description: Contexto com regra de negócio usa entidade com comportamento
+globs: **/*.cs
+alwaysApply: true
+---
+
+# Modelo anêmico
+
+Entidade de um contexto com regra de negócio junta dados e comportamento.
+Propriedade com `get` e `set`, sem método de negócio, não sustenta esse
+contexto.
+
+## Contexto com regra
+
+Cálculo, invariante e mudança de estado ficam na entidade ou na raiz.
+Uma classe de serviço não recebe essa regra.
+
+## Contexto CRUD
+
+Um microsserviço sem regra de negócio, como um cadastro simples, pode
+ter entidade só de dados. Esse formato fica nesse serviço. Ele não vale
+para um contexto cujas regras mudam.

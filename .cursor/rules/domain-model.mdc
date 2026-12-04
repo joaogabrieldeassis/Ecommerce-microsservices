@@ -1,0 +1,25 @@
+---
+description: Camada de domínio POCO, sem dependência das outras camadas
+globs: **/*.cs
+alwaysApply: true
+---
+
+# Modelo de domínio
+
+A camada de domínio representa conceitos, situação e regras do negócio.
+O armazenamento fica na infraestrutura.
+
+## POCO e ignorância de persistência
+
+- Entidades são POCOs: dados e comportamento, sem detalhe técnico de armazenamento.
+- Não herdam nem implementam tipos de Entity Framework, NHibernate, Redis
+  ou outro framework de infraestrutura.
+- A camada de domínio não referencia Application, Api nem Infraestrutura.
+- Regras, invariantes e o modelo de dados não dependem de caso de uso nem de apresentação.
+- Tipos do kernel compartilhado do domínio, como `Entity` e `IAggregateRoot`,
+  podem ser usados.
+
+## Modelo físico
+
+O agregado respeita o armazenamento real. Não copie um modelo relacional
+para um banco de documentos sem adaptar a entidade.

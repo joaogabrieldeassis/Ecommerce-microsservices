@@ -1,0 +1,42 @@
+---
+description: Objeto de valor não tem identidade e se compara pelos atributos
+globs: **/*.cs
+alwaysApply: true
+---
+
+# Objeto de valor
+
+Objeto de valor descreve um aspecto do domínio. Ele não tem identidade
+conceitual: importa o que ele é.
+
+## Forma
+
+- Não herda `Entity` e não tem `Id`.
+- Nasce completo no construtor.
+- A igualdade usa os valores, não um identificador.
+- A raiz substitui o objeto inteiro quando o aspecto muda.
+- O tipo não carrega atributo de EF. O mapeamento fica na infraestrutura.
+
+```csharp
+// ❌ BAD
+public class Address : Entity
+{
+    public string Street { get; set; }
+}
+
+// ✅ GOOD
+public class Address
+{
+    public Address(string street, string city)
+    {
+        Street = street;
+        City = city;
+    }
+
+    public string Street { get; private set; }
+    public string City { get; private set; }
+}
+```
+
+O mesmo conceito pode ser entidade num microsserviço e objeto de valor
+em outro. A classificação segue o contexto.

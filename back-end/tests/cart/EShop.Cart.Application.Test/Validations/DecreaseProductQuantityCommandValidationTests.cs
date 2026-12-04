@@ -107,4 +107,56 @@ public class DecreaseProductQuantityCommandValidationTests
         //Assert
         Assert.False(result.IsValid);
     }
+
+    [Fact]
+    public async Task DecreaseProductQuantityCommandValidation_Validate_EmptyId_IsInvalid()
+    {
+        //Arrange
+        var validator = CreateValidator(new InMemoryCartRepository());
+
+        //Act
+        var result = await validator.ValidateAsync(new DecreaseProductQuantityCommand(_userIdentifier, Guid.Empty));
+
+        //Assert
+        Assert.False(result.IsValid);
+    }
+
+    [Fact]
+    public async Task DecreaseProductQuantityCommandValidation_Validate_EmptyId_HasExpectedMessage()
+    {
+        //Arrange
+        var validator = CreateValidator(new InMemoryCartRepository());
+
+        //Act
+        var result = await validator.ValidateAsync(new DecreaseProductQuantityCommand(_userIdentifier, Guid.Empty));
+
+        //Assert
+        Assert.Contains(result.Errors, error => error.ErrorMessage == "Id do produto é obrigatório.");
+    }
+
+    [Fact]
+    public async Task DecreaseProductQuantityCommandValidation_Validate_NoCart_HasExpectedMessage()
+    {
+        //Arrange
+        var validator = CreateValidator(new InMemoryCartRepository());
+
+        //Act
+        var result = await validator.ValidateAsync(CreateCommand(Guid.NewGuid()));
+
+        //Assert
+        Assert.Contains(result.Errors, error => error.ErrorMessage == "Carrinho não encontrado.");
+    }
+
+    [Fact]
+    public async Task DecreaseProductQuantityCommandValidation_Validate_EmptyUserIdentifier_HasExpectedMessage()
+    {
+        //Arrange
+        var validator = CreateValidator(new InMemoryCartRepository());
+
+        //Act
+        var result = await validator.ValidateAsync(new DecreaseProductQuantityCommand(string.Empty, Guid.NewGuid()));
+
+        //Assert
+        Assert.Contains(result.Errors, error => error.ErrorMessage == "Identificador do usuário é obrigatório.");
+    }
 }

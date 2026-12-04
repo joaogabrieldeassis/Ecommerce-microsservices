@@ -1,0 +1,33 @@
+---
+description: Cada microsserviço modela só o que o próprio contexto precisa
+globs: **/*.cs
+alwaysApply: true
+---
+
+# Contexto delimitado
+
+Cada microsserviço tem o próprio modelo de domínio. Vários processos
+físicos do mesmo serviço podem compartilhar esse modelo.
+
+## Identidade compartilhada
+
+O mesmo `Id` pode existir em outro microsserviço. Cada contexto leva
+só os atributos e o comportamento que usa. O produto do catálogo e o
+produto do carrinho podem ter o mesmo `Id` e formas diferentes.
+
+```csharp
+// ❌ BAD
+public class Product : CatalogProduct
+
+// ✅ GOOD
+public class Product : Entity
+{
+    public Product(Guid id, string name, decimal price) : base(id)
+    {
+        Name = name;
+        Price = price;
+    }
+}
+```
+
+O projeto de domínio não referencia o domínio de outro microsserviço.

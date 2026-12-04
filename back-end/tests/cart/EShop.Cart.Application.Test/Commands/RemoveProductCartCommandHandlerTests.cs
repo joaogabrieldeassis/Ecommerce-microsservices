@@ -111,4 +111,34 @@ public class RemoveProductCartCommandHandlerTests
         var cart = await CartSeeder.LoadCartAsync(repository, _userIdentifier);
         Assert.Equal(30m, cart!.TotalValue);
     }
+
+    [Fact]
+    public async Task RemoveProductCartCommandHandler_Handle_UnknownProduct_Throws()
+    {
+        //Arrange
+        var repository = await CartSeeder.WithEmptyCartAsync(_userIdentifier);
+        var handler = CreateHandler(repository);
+
+        //Act
+        var act = () => HandleAsync(handler, Guid.NewGuid());
+
+        //Assert
+        await Assert.ThrowsAsync<InvalidOperationException>(act);
+    }
+
+    [Fact]
+    public async Task RemoveProductCartCommandHandler_Handle_UnknownProduct_KeepsExistingProduct()
+    {
+        //Arrange
+        var product = CartFactory.CreateProduct();
+        var repository = await CartSeeder.WithCartAsync(_userIdentifier, product);
+        var handler = CreateHandler(repository);
+
+        //Act
+        var act = () => HandleAsync(handler, Guid.NewGuid());
+
+        //Assert
+        await Assert.ThrowsAsync<InvalidOperationException>(act);
+        Assert.Contains(product, (await CartSeeder.LoadCartAsync(repository, _userIdentifier))!.Products);
+    }
 }

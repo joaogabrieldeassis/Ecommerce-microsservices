@@ -1,0 +1,27 @@
+---
+description: Fluxo da requisição e dependências entre as camadas
+globs: **/*.cs
+alwaysApply: true
+---
+
+# Camadas
+
+Cada microsserviço separa Domínio, Application, Infraestrutura e Api.
+Um serviço pode ter uma camada a mais. A requisição continua cruzando
+essas responsabilidades, de fora para dentro.
+
+## Fluxo da requisição
+
+A Api recebe a chamada e entrega o caso de uso para a Application.
+A Application coordena e delega a regra para o Domínio.
+A Infraestrutura persiste o estado que o Domínio já alterou em memória.
+
+## Dependências
+
+- Domínio não referencia Application, Api nem Infraestrutura.
+- Application referencia o Domínio.
+- Infraestrutura referencia o Domínio.
+- Api referencia Application e Infraestrutura para compor o serviço.
+
+Nenhuma camada de dentro referencia uma camada de fora.
+O projeto de Domínio não ganha referência de Application, Api ou Infraestrutura.

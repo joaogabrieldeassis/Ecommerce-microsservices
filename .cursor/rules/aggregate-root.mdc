@@ -1,0 +1,43 @@
+---
+description: A raiz é o único ponto que altera o agregado
+globs: **/*.cs
+alwaysApply: true
+---
+
+# Raiz de agregação
+
+Um agregado é o grupo que precisa ficar consistente ao fim da ação de
+negócio. A raiz implementa `IAggregateRoot`. Entidade filha e objeto de
+valor não implementam essa interface.
+
+## Único ponto de entrada
+
+Código de fora do agregado muda o conjunto só por um método da raiz.
+A raiz cria a entidade filha e preserva a consistência entre os filhos.
+
+```csharp
+// ❌ BAD
+var product = new Product(id, name, price);
+cart.Products.Add(product);
+
+// ✅ GOOD
+cart.AddProduct(id, name, price);
+```
+
+## Coleção
+
+A coleção fica num campo privado. A propriedade devolve somente leitura.
+
+```csharp
+// ❌ BAD
+public List<Product> Products { get; private set; }
+
+// ✅ GOOD
+private readonly List<Product> _products = [];
+public IReadOnlyCollection<Product> Products => _products;
+```
+
+## Outro agregado
+
+A ligação com outra raiz é o identificador. O agregado não expõe
+propriedade de navegação para a outra raiz.

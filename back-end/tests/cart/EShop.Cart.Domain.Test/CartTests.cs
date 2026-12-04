@@ -29,6 +29,45 @@ public class CartTests
     }
 
     [Fact]
+    public void Cart_Constructor_StartsWithZeroTotalValue()
+    {
+        //Arrange
+        var userIdentifier = Guid.NewGuid().ToString();
+
+        //Act
+        var cart = new CartEntity(userIdentifier);
+
+        //Assert
+        Assert.Equal(0m, cart.TotalValue);
+    }
+
+    [Fact]
+    public void Cart_Constructor_AssignsId()
+    {
+        //Arrange
+        var userIdentifier = Guid.NewGuid().ToString();
+
+        //Act
+        var cart = new CartEntity(userIdentifier);
+
+        //Assert
+        Assert.NotEqual(Guid.Empty, cart.Id);
+    }
+
+    [Fact]
+    public void Cart_Constructor_AssignsCreateDate()
+    {
+        //Arrange
+        var before = DateTime.UtcNow;
+
+        //Act
+        var cart = new CartEntity(Guid.NewGuid().ToString());
+
+        //Assert
+        Assert.InRange(cart.CreateDate, before.AddSeconds(-1), DateTime.UtcNow.AddSeconds(1));
+    }
+
+    [Fact]
     public void Cart_Constructor_StartsWithEmptyProducts()
     {
         //Arrange
@@ -106,6 +145,20 @@ public class CartTests
 
         //Assert
         Assert.Equal(80m, cart.TotalValue);
+    }
+
+    [Fact]
+    public void Cart_AddProduct_DoesNotChangeUserIdentifier()
+    {
+        //Arrange
+        var userIdentifier = Guid.NewGuid().ToString();
+        var cart = new CartEntity(userIdentifier);
+
+        //Act
+        cart.AddProduct(CartFactory.CreateProduct());
+
+        //Assert
+        Assert.Equal(userIdentifier, cart.UserIdentifier);
     }
 
     [Fact]
@@ -210,6 +263,34 @@ public class CartTests
     }
 
     [Fact]
+    public void Cart_RemoveProduct_UnknownProduct_Throws()
+    {
+        //Arrange
+        var cart = new CartEntity(Guid.NewGuid().ToString());
+
+        //Act
+        var act = () => cart.RemoveProduct(Guid.NewGuid());
+
+        //Assert
+        Assert.Throws<InvalidOperationException>(act);
+    }
+
+    [Fact]
+    public void Cart_RemoveProduct_UnknownProduct_KeepsExistingProduct()
+    {
+        //Arrange
+        var product = CartFactory.CreateProduct();
+        var cart = CartFactory.CreateCartWithProduct(Guid.NewGuid().ToString(), product);
+
+        //Act
+        var act = () => cart.RemoveProduct(Guid.NewGuid());
+
+        //Assert
+        Assert.Throws<InvalidOperationException>(act);
+        Assert.Contains(product, cart.Products);
+    }
+
+    [Fact]
     public void Cart_IncreaseProductQuantity_IncrementsQuantity()
     {
         //Arrange
@@ -292,6 +373,36 @@ public class CartTests
 
         //Assert
         Assert.Equal(35m, product.Price);
+    }
+
+    [Fact]
+    public void Cart_IncreaseProductQuantity_MultipleProducts_SumsTotalValue()
+    {
+        //Arrange
+        var target = CartFactory.CreateProduct(price: 10m, quantity: 1);
+        var other = CartFactory.CreateProduct(price: 5m, quantity: 2);
+        var cart = CreateCart(target, other);
+
+        //Act
+        cart.IncreaseProductQuantity(target.Id);
+
+        //Assert
+        Assert.Equal(30m, cart.TotalValue);
+    }
+
+    [Fact]
+    public void Cart_IncreaseProductQuantity_UnknownProduct_Throws()
+    {
+        //Arrange
+        var product = CartFactory.CreateProduct(quantity: 2);
+        var cart = CartFactory.CreateCartWithProduct(Guid.NewGuid().ToString(), product);
+
+        //Act
+        var act = () => cart.IncreaseProductQuantity(Guid.NewGuid());
+
+        //Assert
+        Assert.Throws<InvalidOperationException>(act);
+        Assert.Equal(2, product.Quantity);
     }
 
     [Fact]
@@ -380,10 +491,110 @@ public class CartTests
     }
 
     [Fact]
+    public void Cart_DecreaseProductQuantity_MultipleProducts_SumsTotalValue()
+    {
+        //Arrange
+        var target = CartFactory.CreateProduct(price: 10m, quantity: 3);
+        var other = CartFactory.CreateProduct(price: 5m, quantity: 1);
+        var cart = CreateCart(target, other);
+
+        //Act
+        cart.DecreaseProductQuantity(target.Id);
+
+        //Assert
+        Assert.Equal(25m, cart.TotalValue);
+    }
+
+    [Fact]
+    public void Cart_DecreaseProductQuantity_UnknownProduct_Throws()
+    {
+        //Arrange
+        var product = CartFactory.CreateProduct(quantity: 3);
+        var cart = CartFactory.CreateCartWithProduct(Guid.NewGuid().ToString(), product);
+
+        //Act
+        var act = () => cart.DecreaseProductQuantity(Guid.NewGuid());
+
+        //Assert
+        Assert.Throws<InvalidOperationException>(act);
+        Assert.Equal(3, product.Quantity);
+    }
+
+    [Fact]
     public void Cart_Delete_SetsIsDeletedTrue()
     {
         //Arrange
         var cart = new CartEntity(Guid.NewGuid().ToString());
+
+        //Act
+        cart.Delete();
+
+        //Assert
+        Assert.True(cart.IsDeleted);
+    }
+
+    [Fact]
+    public void Cart_Delete_KeepsUserIdentifier()
+    {
+        //Arrange
+        var userIdentifier = Guid.NewGuid().ToString();
+        var cart = new CartEntity(userIdentifier);
+
+        //Act
+        cart.Delete();
+
+        //Assert
+        Assert.Equal(userIdentifier, cart.UserIdentifier);
+    }
+
+    [Fact]
+    public void Cart_Delete_KeepsProducts()
+    {
+        //Arrange
+        var product = CartFactory.CreateProduct();
+        var cart = CartFactory.CreateCartWithProduct(Guid.NewGuid().ToString(), product);
+
+        //Act
+        cart.Delete();
+
+        //Assert
+        Assert.Contains(product, cart.Products);
+    }
+
+    [Fact]
+    public void Cart_Delete_KeepsTotalValue()
+    {
+        //Arrange
+        var product = CartFactory.CreateProduct(price: 40m, quantity: 2);
+        var cart = CartFactory.CreateCartWithProduct(Guid.NewGuid().ToString(), product);
+
+        //Act
+        cart.Delete();
+
+        //Assert
+        Assert.Equal(80m, cart.TotalValue);
+    }
+
+    [Fact]
+    public void Cart_Delete_KeepsProductQuantity()
+    {
+        //Arrange
+        var product = CartFactory.CreateProduct(quantity: 3);
+        var cart = CartFactory.CreateCartWithProduct(Guid.NewGuid().ToString(), product);
+
+        //Act
+        cart.Delete();
+
+        //Assert
+        Assert.Equal(3, product.Quantity);
+    }
+
+    [Fact]
+    public void Cart_Delete_CalledTwice_StaysDeleted()
+    {
+        //Arrange
+        var cart = new CartEntity(Guid.NewGuid().ToString());
+        cart.Delete();
 
         //Act
         cart.Delete();
